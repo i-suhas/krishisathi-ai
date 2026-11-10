@@ -1,0 +1,415 @@
+date,crop,market,price_per_quintal_inr,unit,state
+2025-01-01,Rice (Sona Masuri),Bangalore,3150,quintal,Karnataka
+2025-01-01,Rice (Sona Masuri),Mysore,3080,quintal,Karnataka
+2025-01-01,Rice (Sona Masuri),Hubli,3200,quintal,Karnataka
+2025-01-01,Wheat,Bangalore,2420,quintal,Karnataka
+2025-01-01,Wheat,Mysore,2370,quintal,Karnataka
+2025-01-01,Wheat,Hubli,2480,quintal,Karnataka
+2025-01-01,Ragi (Finger Millet),Bangalore,3850,quintal,Karnataka
+2025-01-01,Ragi (Finger Millet),Mysore,3750,quintal,Karnataka
+2025-01-01,Ragi (Finger Millet),Hubli,3950,quintal,Karnataka
+2025-01-01,Maize,Bangalore,2050,quintal,Karnataka
+2025-01-01,Maize,Mysore,2000,quintal,Karnataka
+2025-01-01,Maize,Hubli,2100,quintal,Karnataka
+2025-01-01,Tomato,Bangalore,1300,quintal,Karnataka
+2025-01-01,Tomato,Mysore,1200,quintal,Karnataka
+2025-01-01,Tomato,Hubli,1400,quintal,Karnataka
+2025-01-01,Onion,Bangalore,1700,quintal,Karnataka
+2025-01-01,Onion,Mysore,1650,quintal,Karnataka
+2025-01-01,Onion,Hubli,1800,quintal,Karnataka
+2025-02-01,Rice (Sona Masuri),Bangalore,3200,quintal,Karnataka
+2025-02-01,Rice (Sona Masuri),Mysore,3130,quintal,Karnataka
+2025-02-01,Rice (Sona Masuri),Hubli,3260,quintal,Karnataka
+2025-02-01,Wheat,Bangalore,2450,quintal,Karnataka
+2025-02-01,Wheat,Mysore,2400,quintal,Karnataka
+2025-02-01,Wheat,Hubli,2510,quintal,Karnataka
+2025-02-01,Ragi (Finger Millet),Bangalore,3900,quintal,Karnataka
+2025-02-01,Ragi (Finger Millet),Mysore,3800,quintal,Karnataka
+2025-02-01,Ragi (Finger Millet),Hubli,4000,quintal,Karnataka
+2025-02-01,Maize,Bangalore,2080,quintal,Karnataka
+2025-02-01,Maize,Mysore,2030,quintal,Karnataka
+2025-02-01,Maize,Hubli,2130,quintal,Karnataka
+2025-02-01,Tomato,Bangalore,1500,quintal,Karnataka
+2025-02-01,Tomato,Mysore,1420,quintal,Karnataka
+2025-02-01,Tomato,Hubli,1600,quintal,Karnataka
+2025-02-01,Onion,Bangalore,1750,quintal,Karnataka
+2025-02-01,Onion,Mysore,1700,quintal,Karnataka
+2025-02-01,Onion,Hubli,1850,quintal,Karnataka
+2025-03-01,Rice (Sona Masuri),Bangalore,3100,quintal,Karnataka
+2025-03-01,Rice (Sona Masuri),Mysore,3020,quintal,Karnataka
+2025-03-01,Rice (Sona Masuri),Hubli,3170,quintal,Karnataka
+2025-03-01,Wheat,Bangalore,2380,quintal,Karnataka
+2025-03-01,Wheat,Mysore,2320,quintal,Karnataka
+2025-03-01,Wheat,Hubli,2440,quintal,Karnataka
+2025-03-01,Ragi (Finger Millet),Bangalore,3780,quintal,Karnataka
+2025-03-01,Ragi (Finger Millet),Mysore,3680,quintal,Karnataka
+2025-03-01,Ragi (Finger Millet),Hubli,3880,quintal,Karnataka
+2025-03-01,Maize,Bangalore,2000,quintal,Karnataka
+2025-03-01,Maize,Mysore,1950,quintal,Karnataka
+2025-03-01,Maize,Hubli,2060,quintal,Karnataka
+2025-03-01,Tomato,Bangalore,900,quintal,Karnataka
+2025-03-01,Tomato,Mysore,850,quintal,Karnataka
+2025-03-01,Tomato,Hubli,980,quintal,Karnataka
+2025-03-01,Onion,Bangalore,1400,quintal,Karnataka
+2025-03-01,Onion,Mysore,1350,quintal,Karnataka
+2025-03-01,Onion,Hubli,1500,quintal,Karnataka
+2025-04-01,Rice (Sona Masuri),Bangalore,3050,quintal,Karnataka
+2025-04-01,Rice (Sona Masuri),Mysore,2980,quintal,Karnataka
+2025-04-01,Rice (Sona Masuri),Hubli,3110,quintal,Karnataka
+2025-04-01,Wheat,Bangalore,2320,quintal,Karnataka
+2025-04-01,Wheat,Mysore,2270,quintal,Karnataka
+2025-04-01,Wheat,Hubli,2390,quintal,Karnataka
+2025-04-01,Ragi (Finger Millet),Bangalore,3700,quintal,Karnataka
+2025-04-01,Ragi (Finger Millet),Mysore,3600,quintal,Karnataka
+2025-04-01,Ragi (Finger Millet),Hubli,3800,quintal,Karnataka
+2025-04-01,Maize,Bangalore,1950,quintal,Karnataka
+2025-04-01,Maize,Mysore,1900,quintal,Karnataka
+2025-04-01,Maize,Hubli,2010,quintal,Karnataka
+2025-04-01,Tomato,Bangalore,750,quintal,Karnataka
+2025-04-01,Tomato,Mysore,700,quintal,Karnataka
+2025-04-01,Tomato,Hubli,820,quintal,Karnataka
+2025-04-01,Onion,Bangalore,1200,quintal,Karnataka
+2025-04-01,Onion,Mysore,1150,quintal,Karnataka
+2025-04-01,Onion,Hubli,1300,quintal,Karnataka
+2025-05-01,Rice (Sona Masuri),Bangalore,3000,quintal,Karnataka
+2025-05-01,Rice (Sona Masuri),Mysore,2930,quintal,Karnataka
+2025-05-01,Rice (Sona Masuri),Hubli,3060,quintal,Karnataka
+2025-05-01,Wheat,Bangalore,2280,quintal,Karnataka
+2025-05-01,Wheat,Mysore,2230,quintal,Karnataka
+2025-05-01,Wheat,Hubli,2350,quintal,Karnataka
+2025-05-01,Ragi (Finger Millet),Bangalore,3650,quintal,Karnataka
+2025-05-01,Ragi (Finger Millet),Mysore,3550,quintal,Karnataka
+2025-05-01,Ragi (Finger Millet),Hubli,3750,quintal,Karnataka
+2025-05-01,Maize,Bangalore,1980,quintal,Karnataka
+2025-05-01,Maize,Mysore,1930,quintal,Karnataka
+2025-05-01,Maize,Hubli,2040,quintal,Karnataka
+2025-05-01,Tomato,Bangalore,650,quintal,Karnataka
+2025-05-01,Tomato,Mysore,600,quintal,Karnataka
+2025-05-01,Tomato,Hubli,720,quintal,Karnataka
+2025-05-01,Onion,Bangalore,1000,quintal,Karnataka
+2025-05-01,Onion,Mysore,960,quintal,Karnataka
+2025-05-01,Onion,Hubli,1080,quintal,Karnataka
+2025-06-01,Rice (Sona Masuri),Bangalore,3080,quintal,Karnataka
+2025-06-01,Rice (Sona Masuri),Mysore,3010,quintal,Karnataka
+2025-06-01,Rice (Sona Masuri),Hubli,3140,quintal,Karnataka
+2025-06-01,Wheat,Bangalore,2350,quintal,Karnataka
+2025-06-01,Wheat,Mysore,2300,quintal,Karnataka
+2025-06-01,Wheat,Hubli,2420,quintal,Karnataka
+2025-06-01,Ragi (Finger Millet),Bangalore,3800,quintal,Karnataka
+2025-06-01,Ragi (Finger Millet),Mysore,3700,quintal,Karnataka
+2025-06-01,Ragi (Finger Millet),Hubli,3900,quintal,Karnataka
+2025-06-01,Maize,Bangalore,2100,quintal,Karnataka
+2025-06-01,Maize,Mysore,2050,quintal,Karnataka
+2025-06-01,Maize,Hubli,2160,quintal,Karnataka
+2025-06-01,Tomato,Bangalore,1900,quintal,Karnataka
+2025-06-01,Tomato,Mysore,1850,quintal,Karnataka
+2025-06-01,Tomato,Hubli,2000,quintal,Karnataka
+2025-06-01,Onion,Bangalore,2200,quintal,Karnataka
+2025-06-01,Onion,Mysore,2150,quintal,Karnataka
+2025-06-01,Onion,Hubli,2300,quintal,Karnataka
+2025-07-01,Rice (Sona Masuri),Bangalore,3200,quintal,Karnataka
+2025-07-01,Rice (Sona Masuri),Mysore,3130,quintal,Karnataka
+2025-07-01,Rice (Sona Masuri),Hubli,3260,quintal,Karnataka
+2025-07-01,Wheat,Bangalore,2400,quintal,Karnataka
+2025-07-01,Wheat,Mysore,2350,quintal,Karnataka
+2025-07-01,Wheat,Hubli,2470,quintal,Karnataka
+2025-07-01,Ragi (Finger Millet),Bangalore,3950,quintal,Karnataka
+2025-07-01,Ragi (Finger Millet),Mysore,3850,quintal,Karnataka
+2025-07-01,Ragi (Finger Millet),Hubli,4050,quintal,Karnataka
+2025-07-01,Maize,Bangalore,2150,quintal,Karnataka
+2025-07-01,Maize,Mysore,2100,quintal,Karnataka
+2025-07-01,Maize,Hubli,2210,quintal,Karnataka
+2025-07-01,Tomato,Bangalore,2400,quintal,Karnataka
+2025-07-01,Tomato,Mysore,2350,quintal,Karnataka
+2025-07-01,Tomato,Hubli,2500,quintal,Karnataka
+2025-07-01,Onion,Bangalore,2700,quintal,Karnataka
+2025-07-01,Onion,Mysore,2650,quintal,Karnataka
+2025-07-01,Onion,Hubli,2800,quintal,Karnataka
+2025-08-01,Rice (Sona Masuri),Bangalore,3280,quintal,Karnataka
+2025-08-01,Rice (Sona Masuri),Mysore,3200,quintal,Karnataka
+2025-08-01,Rice (Sona Masuri),Hubli,3340,quintal,Karnataka
+2025-08-01,Wheat,Bangalore,2430,quintal,Karnataka
+2025-08-01,Wheat,Mysore,2380,quintal,Karnataka
+2025-08-01,Wheat,Hubli,2500,quintal,Karnataka
+2025-08-01,Ragi (Finger Millet),Bangalore,4000,quintal,Karnataka
+2025-08-01,Ragi (Finger Millet),Mysore,3900,quintal,Karnataka
+2025-08-01,Ragi (Finger Millet),Hubli,4100,quintal,Karnataka
+2025-08-01,Maize,Bangalore,2180,quintal,Karnataka
+2025-08-01,Maize,Mysore,2130,quintal,Karnataka
+2025-08-01,Maize,Hubli,2240,quintal,Karnataka
+2025-08-01,Tomato,Bangalore,1700,quintal,Karnataka
+2025-08-01,Tomato,Mysore,1650,quintal,Karnataka
+2025-08-01,Tomato,Hubli,1800,quintal,Karnataka
+2025-08-01,Onion,Bangalore,2000,quintal,Karnataka
+2025-08-01,Onion,Mysore,1950,quintal,Karnataka
+2025-08-01,Onion,Hubli,2100,quintal,Karnataka
+2025-09-01,Rice (Sona Masuri),Bangalore,3350,quintal,Karnataka
+2025-09-01,Rice (Sona Masuri),Mysore,3270,quintal,Karnataka
+2025-09-01,Rice (Sona Masuri),Hubli,3410,quintal,Karnataka
+2025-09-01,Wheat,Bangalore,2460,quintal,Karnataka
+2025-09-01,Wheat,Mysore,2410,quintal,Karnataka
+2025-09-01,Wheat,Hubli,2530,quintal,Karnataka
+2025-09-01,Ragi (Finger Millet),Bangalore,4050,quintal,Karnataka
+2025-09-01,Ragi (Finger Millet),Mysore,3950,quintal,Karnataka
+2025-09-01,Ragi (Finger Millet),Hubli,4150,quintal,Karnataka
+2025-09-01,Maize,Bangalore,2200,quintal,Karnataka
+2025-09-01,Maize,Mysore,2150,quintal,Karnataka
+2025-09-01,Maize,Hubli,2260,quintal,Karnataka
+2025-09-01,Tomato,Bangalore,1450,quintal,Karnataka
+2025-09-01,Tomato,Mysore,1400,quintal,Karnataka
+2025-09-01,Tomato,Hubli,1550,quintal,Karnataka
+2025-09-01,Onion,Bangalore,1750,quintal,Karnataka
+2025-09-01,Onion,Mysore,1700,quintal,Karnataka
+2025-09-01,Onion,Hubli,1880,quintal,Karnataka
+2025-10-01,Rice (Sona Masuri),Bangalore,3400,quintal,Karnataka
+2025-10-01,Rice (Sona Masuri),Mysore,3320,quintal,Karnataka
+2025-10-01,Rice (Sona Masuri),Hubli,3470,quintal,Karnataka
+2025-10-01,Wheat,Bangalore,2500,quintal,Karnataka
+2025-10-01,Wheat,Mysore,2450,quintal,Karnataka
+2025-10-01,Wheat,Hubli,2570,quintal,Karnataka
+2025-10-01,Ragi (Finger Millet),Bangalore,4100,quintal,Karnataka
+2025-10-01,Ragi (Finger Millet),Mysore,4000,quintal,Karnataka
+2025-10-01,Ragi (Finger Millet),Hubli,4200,quintal,Karnataka
+2025-10-01,Maize,Bangalore,2230,quintal,Karnataka
+2025-10-01,Maize,Mysore,2180,quintal,Karnataka
+2025-10-01,Maize,Hubli,2290,quintal,Karnataka
+2025-10-01,Tomato,Bangalore,1200,quintal,Karnataka
+2025-10-01,Tomato,Mysore,1150,quintal,Karnataka
+2025-10-01,Tomato,Hubli,1300,quintal,Karnataka
+2025-10-01,Onion,Bangalore,1550,quintal,Karnataka
+2025-10-01,Onion,Mysore,1500,quintal,Karnataka
+2025-10-01,Onion,Hubli,1660,quintal,Karnataka
+2025-11-01,Rice (Sona Masuri),Bangalore,3360,quintal,Karnataka
+2025-11-01,Rice (Sona Masuri),Mysore,3280,quintal,Karnataka
+2025-11-01,Rice (Sona Masuri),Hubli,3430,quintal,Karnataka
+2025-11-01,Wheat,Bangalore,2480,quintal,Karnataka
+2025-11-01,Wheat,Mysore,2430,quintal,Karnataka
+2025-11-01,Wheat,Hubli,2550,quintal,Karnataka
+2025-11-01,Ragi (Finger Millet),Bangalore,4080,quintal,Karnataka
+2025-11-01,Ragi (Finger Millet),Mysore,3980,quintal,Karnataka
+2025-11-01,Ragi (Finger Millet),Hubli,4180,quintal,Karnataka
+2025-11-01,Maize,Bangalore,2210,quintal,Karnataka
+2025-11-01,Maize,Mysore,2160,quintal,Karnataka
+2025-11-01,Maize,Hubli,2270,quintal,Karnataka
+2025-11-01,Tomato,Bangalore,1000,quintal,Karnataka
+2025-11-01,Tomato,Mysore,960,quintal,Karnataka
+2025-11-01,Tomato,Hubli,1080,quintal,Karnataka
+2025-11-01,Onion,Bangalore,1450,quintal,Karnataka
+2025-11-01,Onion,Mysore,1400,quintal,Karnataka
+2025-11-01,Onion,Hubli,1560,quintal,Karnataka
+2025-12-01,Rice (Sona Masuri),Bangalore,3300,quintal,Karnataka
+2025-12-01,Rice (Sona Masuri),Mysore,3220,quintal,Karnataka
+2025-12-01,Rice (Sona Masuri),Hubli,3370,quintal,Karnataka
+2025-12-01,Wheat,Bangalore,2450,quintal,Karnataka
+2025-12-01,Wheat,Mysore,2400,quintal,Karnataka
+2025-12-01,Wheat,Hubli,2520,quintal,Karnataka
+2025-12-01,Ragi (Finger Millet),Bangalore,4020,quintal,Karnataka
+2025-12-01,Ragi (Finger Millet),Mysore,3920,quintal,Karnataka
+2025-12-01,Ragi (Finger Millet),Hubli,4120,quintal,Karnataka
+2025-12-01,Maize,Bangalore,2180,quintal,Karnataka
+2025-12-01,Maize,Mysore,2130,quintal,Karnataka
+2025-12-01,Maize,Hubli,2250,quintal,Karnataka
+2025-12-01,Tomato,Bangalore,1150,quintal,Karnataka
+2025-12-01,Tomato,Mysore,1100,quintal,Karnataka
+2025-12-01,Tomato,Hubli,1240,quintal,Karnataka
+2025-12-01,Onion,Bangalore,1600,quintal,Karnataka
+2025-12-01,Onion,Mysore,1550,quintal,Karnataka
+2025-12-01,Onion,Hubli,1710,quintal,Karnataka
+2026-01-01,Rice (Sona Masuri),Bangalore,3420,quintal,Karnataka
+2026-01-01,Rice (Sona Masuri),Mysore,3340,quintal,Karnataka
+2026-01-01,Rice (Sona Masuri),Hubli,3490,quintal,Karnataka
+2026-01-01,Wheat,Bangalore,2550,quintal,Karnataka
+2026-01-01,Wheat,Mysore,2500,quintal,Karnataka
+2026-01-01,Wheat,Hubli,2620,quintal,Karnataka
+2026-01-01,Ragi (Finger Millet),Bangalore,4200,quintal,Karnataka
+2026-01-01,Ragi (Finger Millet),Mysore,4100,quintal,Karnataka
+2026-01-01,Ragi (Finger Millet),Hubli,4300,quintal,Karnataka
+2026-01-01,Maize,Bangalore,2250,quintal,Karnataka
+2026-01-01,Maize,Mysore,2200,quintal,Karnataka
+2026-01-01,Maize,Hubli,2320,quintal,Karnataka
+2026-01-01,Tomato,Bangalore,1350,quintal,Karnataka
+2026-01-01,Tomato,Mysore,1280,quintal,Karnataka
+2026-01-01,Tomato,Hubli,1450,quintal,Karnataka
+2026-01-01,Onion,Bangalore,1850,quintal,Karnataka
+2026-01-01,Onion,Mysore,1800,quintal,Karnataka
+2026-01-01,Onion,Hubli,1960,quintal,Karnataka
+2026-02-01,Rice (Sona Masuri),Bangalore,3480,quintal,Karnataka
+2026-02-01,Rice (Sona Masuri),Mysore,3400,quintal,Karnataka
+2026-02-01,Rice (Sona Masuri),Hubli,3550,quintal,Karnataka
+2026-02-01,Wheat,Bangalore,2580,quintal,Karnataka
+2026-02-01,Wheat,Mysore,2530,quintal,Karnataka
+2026-02-01,Wheat,Hubli,2660,quintal,Karnataka
+2026-02-01,Ragi (Finger Millet),Bangalore,4280,quintal,Karnataka
+2026-02-01,Ragi (Finger Millet),Mysore,4180,quintal,Karnataka
+2026-02-01,Ragi (Finger Millet),Hubli,4380,quintal,Karnataka
+2026-02-01,Maize,Bangalore,2280,quintal,Karnataka
+2026-02-01,Maize,Mysore,2230,quintal,Karnataka
+2026-02-01,Maize,Hubli,2350,quintal,Karnataka
+2026-02-01,Tomato,Bangalore,1600,quintal,Karnataka
+2026-02-01,Tomato,Mysore,1530,quintal,Karnataka
+2026-02-01,Tomato,Hubli,1700,quintal,Karnataka
+2026-02-01,Onion,Bangalore,2000,quintal,Karnataka
+2026-02-01,Onion,Mysore,1950,quintal,Karnataka
+2026-02-01,Onion,Hubli,2120,quintal,Karnataka
+2026-03-01,Rice (Sona Masuri),Bangalore,3380,quintal,Karnataka
+2026-03-01,Rice (Sona Masuri),Mysore,3300,quintal,Karnataka
+2026-03-01,Rice (Sona Masuri),Hubli,3450,quintal,Karnataka
+2026-03-01,Wheat,Bangalore,2520,quintal,Karnataka
+2026-03-01,Wheat,Mysore,2470,quintal,Karnataka
+2026-03-01,Wheat,Hubli,2600,quintal,Karnataka
+2026-03-01,Ragi (Finger Millet),Bangalore,4150,quintal,Karnataka
+2026-03-01,Ragi (Finger Millet),Mysore,4050,quintal,Karnataka
+2026-03-01,Ragi (Finger Millet),Hubli,4250,quintal,Karnataka
+2026-03-01,Maize,Bangalore,2240,quintal,Karnataka
+2026-03-01,Maize,Mysore,2190,quintal,Karnataka
+2026-03-01,Maize,Hubli,2310,quintal,Karnataka
+2026-03-01,Tomato,Bangalore,980,quintal,Karnataka
+2026-03-01,Tomato,Mysore,930,quintal,Karnataka
+2026-03-01,Tomato,Hubli,1060,quintal,Karnataka
+2026-03-01,Onion,Bangalore,1550,quintal,Karnataka
+2026-03-01,Onion,Mysore,1500,quintal,Karnataka
+2026-03-01,Onion,Hubli,1660,quintal,Karnataka
+2026-04-01,Rice (Sona Masuri),Bangalore,3320,quintal,Karnataka
+2026-04-01,Rice (Sona Masuri),Mysore,3240,quintal,Karnataka
+2026-04-01,Rice (Sona Masuri),Hubli,3390,quintal,Karnataka
+2026-04-01,Wheat,Bangalore,2480,quintal,Karnataka
+2026-04-01,Wheat,Mysore,2430,quintal,Karnataka
+2026-04-01,Wheat,Hubli,2560,quintal,Karnataka
+2026-04-01,Ragi (Finger Millet),Bangalore,4080,quintal,Karnataka
+2026-04-01,Ragi (Finger Millet),Mysore,3980,quintal,Karnataka
+2026-04-01,Ragi (Finger Millet),Hubli,4180,quintal,Karnataka
+2026-04-01,Maize,Bangalore,2200,quintal,Karnataka
+2026-04-01,Maize,Mysore,2150,quintal,Karnataka
+2026-04-01,Maize,Hubli,2270,quintal,Karnataka
+2026-04-01,Tomato,Bangalore,780,quintal,Karnataka
+2026-04-01,Tomato,Mysore,730,quintal,Karnataka
+2026-04-01,Tomato,Hubli,850,quintal,Karnataka
+2026-04-01,Onion,Bangalore,1300,quintal,Karnataka
+2026-04-01,Onion,Mysore,1250,quintal,Karnataka
+2026-04-01,Onion,Hubli,1400,quintal,Karnataka
+2026-05-01,Rice (Sona Masuri),Bangalore,3280,quintal,Karnataka
+2026-05-01,Rice (Sona Masuri),Mysore,3200,quintal,Karnataka
+2026-05-01,Rice (Sona Masuri),Hubli,3360,quintal,Karnataka
+2026-05-01,Wheat,Bangalore,2450,quintal,Karnataka
+2026-05-01,Wheat,Mysore,2400,quintal,Karnataka
+2026-05-01,Wheat,Hubli,2530,quintal,Karnataka
+2026-05-01,Ragi (Finger Millet),Bangalore,4020,quintal,Karnataka
+2026-05-01,Ragi (Finger Millet),Mysore,3920,quintal,Karnataka
+2026-05-01,Ragi (Finger Millet),Hubli,4120,quintal,Karnataka
+2026-05-01,Maize,Bangalore,2180,quintal,Karnataka
+2026-05-01,Maize,Mysore,2130,quintal,Karnataka
+2026-05-01,Maize,Hubli,2250,quintal,Karnataka
+2026-05-01,Tomato,Bangalore,700,quintal,Karnataka
+2026-05-01,Tomato,Mysore,660,quintal,Karnataka
+2026-05-01,Tomato,Hubli,780,quintal,Karnataka
+2026-05-01,Onion,Bangalore,1100,quintal,Karnataka
+2026-05-01,Onion,Mysore,1060,quintal,Karnataka
+2026-05-01,Onion,Hubli,1200,quintal,Karnataka
+2026-06-01,Rice (Sona Masuri),Bangalore,3350,quintal,Karnataka
+2026-06-01,Rice (Sona Masuri),Mysore,3270,quintal,Karnataka
+2026-06-01,Rice (Sona Masuri),Hubli,3430,quintal,Karnataka
+2026-06-01,Wheat,Bangalore,2480,quintal,Karnataka
+2026-06-01,Wheat,Mysore,2430,quintal,Karnataka
+2026-06-01,Wheat,Hubli,2560,quintal,Karnataka
+2026-06-01,Ragi (Finger Millet),Bangalore,4120,quintal,Karnataka
+2026-06-01,Ragi (Finger Millet),Mysore,4020,quintal,Karnataka
+2026-06-01,Ragi (Finger Millet),Hubli,4220,quintal,Karnataka
+2026-06-01,Maize,Bangalore,2220,quintal,Karnataka
+2026-06-01,Maize,Mysore,2170,quintal,Karnataka
+2026-06-01,Maize,Hubli,2290,quintal,Karnataka
+2026-06-01,Tomato,Bangalore,2050,quintal,Karnataka
+2026-06-01,Tomato,Mysore,2000,quintal,Karnataka
+2026-06-01,Tomato,Hubli,2180,quintal,Karnataka
+2026-06-01,Onion,Bangalore,2350,quintal,Karnataka
+2026-06-01,Onion,Mysore,2300,quintal,Karnataka
+2026-06-01,Onion,Hubli,2480,quintal,Karnataka
+2026-07-01,Rice (Sona Masuri),Bangalore,3450,quintal,Karnataka
+2026-07-01,Rice (Sona Masuri),Mysore,3370,quintal,Karnataka
+2026-07-01,Rice (Sona Masuri),Hubli,3530,quintal,Karnataka
+2026-07-01,Wheat,Bangalore,2520,quintal,Karnataka
+2026-07-01,Wheat,Mysore,2470,quintal,Karnataka
+2026-07-01,Wheat,Hubli,2600,quintal,Karnataka
+2026-07-01,Ragi (Finger Millet),Bangalore,4250,quintal,Karnataka
+2026-07-01,Ragi (Finger Millet),Mysore,4150,quintal,Karnataka
+2026-07-01,Ragi (Finger Millet),Hubli,4350,quintal,Karnataka
+2026-07-01,Maize,Bangalore,2270,quintal,Karnataka
+2026-07-01,Maize,Mysore,2220,quintal,Karnataka
+2026-07-01,Maize,Hubli,2340,quintal,Karnataka
+2026-07-01,Tomato,Bangalore,2600,quintal,Karnataka
+2026-07-01,Tomato,Mysore,2550,quintal,Karnataka
+2026-07-01,Tomato,Hubli,2720,quintal,Karnataka
+2026-07-01,Onion,Bangalore,2800,quintal,Karnataka
+2026-07-01,Onion,Mysore,2750,quintal,Karnataka
+2026-07-01,Onion,Hubli,2920,quintal,Karnataka
+2026-08-01,Rice (Sona Masuri),Bangalore,3520,quintal,Karnataka
+2026-08-01,Rice (Sona Masuri),Mysore,3440,quintal,Karnataka
+2026-08-01,Rice (Sona Masuri),Hubli,3600,quintal,Karnataka
+2026-08-01,Wheat,Bangalore,2560,quintal,Karnataka
+2026-08-01,Wheat,Mysore,2510,quintal,Karnataka
+2026-08-01,Wheat,Hubli,2640,quintal,Karnataka
+2026-08-01,Ragi (Finger Millet),Bangalore,4320,quintal,Karnataka
+2026-08-01,Ragi (Finger Millet),Mysore,4220,quintal,Karnataka
+2026-08-01,Ragi (Finger Millet),Hubli,4420,quintal,Karnataka
+2026-08-01,Maize,Bangalore,2300,quintal,Karnataka
+2026-08-01,Maize,Mysore,2250,quintal,Karnataka
+2026-08-01,Maize,Hubli,2380,quintal,Karnataka
+2026-08-01,Tomato,Bangalore,1850,quintal,Karnataka
+2026-08-01,Tomato,Mysore,1800,quintal,Karnataka
+2026-08-01,Tomato,Hubli,1980,quintal,Karnataka
+2026-08-01,Onion,Bangalore,2200,quintal,Karnataka
+2026-08-01,Onion,Mysore,2150,quintal,Karnataka
+2026-08-01,Onion,Hubli,2330,quintal,Karnataka
+2026-09-01,Rice (Sona Masuri),Bangalore,3580,quintal,Karnataka
+2026-09-01,Rice (Sona Masuri),Mysore,3500,quintal,Karnataka
+2026-09-01,Rice (Sona Masuri),Hubli,3660,quintal,Karnataka
+2026-09-01,Wheat,Bangalore,2590,quintal,Karnataka
+2026-09-01,Wheat,Mysore,2540,quintal,Karnataka
+2026-09-01,Wheat,Hubli,2680,quintal,Karnataka
+2026-09-01,Ragi (Finger Millet),Bangalore,4380,quintal,Karnataka
+2026-09-01,Ragi (Finger Millet),Mysore,4280,quintal,Karnataka
+2026-09-01,Ragi (Finger Millet),Hubli,4480,quintal,Karnataka
+2026-09-01,Maize,Bangalore,2340,quintal,Karnataka
+2026-09-01,Maize,Mysore,2290,quintal,Karnataka
+2026-09-01,Maize,Hubli,2420,quintal,Karnataka
+2026-09-01,Tomato,Bangalore,1550,quintal,Karnataka
+2026-09-01,Tomato,Mysore,1500,quintal,Karnataka
+2026-09-01,Tomato,Hubli,1680,quintal,Karnataka
+2026-09-01,Onion,Bangalore,1900,quintal,Karnataka
+2026-09-01,Onion,Mysore,1850,quintal,Karnataka
+2026-09-01,Onion,Hubli,2020,quintal,Karnataka
+2026-10-01,Rice (Sona Masuri),Bangalore,3620,quintal,Karnataka
+2026-10-01,Rice (Sona Masuri),Mysore,3540,quintal,Karnataka
+2026-10-01,Rice (Sona Masuri),Hubli,3700,quintal,Karnataka
+2026-10-01,Wheat,Bangalore,2620,quintal,Karnataka
+2026-10-01,Wheat,Mysore,2570,quintal,Karnataka
+2026-10-01,Wheat,Hubli,2710,quintal,Karnataka
+2026-10-01,Ragi (Finger Millet),Bangalore,4420,quintal,Karnataka
+2026-10-01,Ragi (Finger Millet),Mysore,4320,quintal,Karnataka
+2026-10-01,Ragi (Finger Millet),Hubli,4520,quintal,Karnataka
+2026-10-01,Maize,Bangalore,2370,quintal,Karnataka
+2026-10-01,Maize,Mysore,2320,quintal,Karnataka
+2026-10-01,Maize,Hubli,2460,quintal,Karnataka
+2026-10-01,Tomato,Bangalore,1300,quintal,Karnataka
+2026-10-01,Tomato,Mysore,1250,quintal,Karnataka
+2026-10-01,Tomato,Hubli,1420,quintal,Karnataka
+2026-10-01,Onion,Bangalore,1700,quintal,Karnataka
+2026-10-01,Onion,Mysore,1650,quintal,Karnataka
+2026-10-01,Onion,Hubli,1820,quintal,Karnataka
+2026-11-01,Rice (Sona Masuri),Bangalore,3580,quintal,Karnataka
+2026-11-01,Rice (Sona Masuri),Mysore,3500,quintal,Karnataka
+2026-11-01,Rice (Sona Masuri),Hubli,3660,quintal,Karnataka
+2026-11-01,Wheat,Bangalore,2600,quintal,Karnataka
+2026-11-01,Wheat,Mysore,2550,quintal,Karnataka
+2026-11-01,Wheat,Hubli,2690,quintal,Karnataka
+2026-11-01,Ragi (Finger Millet),Bangalore,4400,quintal,Karnataka
+2026-11-01,Ragi (Finger Millet),Mysore,4300,quintal,Karnataka
+2026-11-01,Ragi (Finger Millet),Hubli,4500,quintal,Karnataka
+2026-11-01,Maize,Bangalore,2350,quintal,Karnataka
+2026-11-01,Maize,Mysore,2300,quintal,Karnataka
+2026-11-01,Maize,Hubli,2440,quintal,Karnataka
+2026-11-01,Tomato,Bangalore,1100,quintal,Karnataka
+2026-11-01,Tomato,Mysore,1050,quintal,Karnataka
+2026-11-01,Tomato,Hubli,1200,quintal,Karnataka
+2026-11-01,Onion,Bangalore,1600,quintal,Karnataka
+2026-11-01,Onion,Mysore,1550,quintal,Karnataka
+2026-11-01,Onion,Hubli,1720,quintal,Karnataka

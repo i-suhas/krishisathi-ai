@@ -1,0 +1,55 @@
+# KrishiSathi AI — Python Dependencies
+# Install with: pip install -r requirements.txt
+#
+# INSTALL ORDER (run these in sequence in PowerShell):
+#
+#   Step 1 — PyTorch CPU (large, separate index):
+#     pip install torch --index-url https://download.pytorch.org/whl/cpu
+#
+#   Step 2 — Everything else:
+#     pip install -r requirements.txt
+#
+#   Step 3 — IndicTransToolkit (not on PyPI):
+#     pip install git+https://github.com/AI4Bharat/IndicTransToolkit.git
+#
+# PINNING STRATEGY:
+#   Only direct application dependencies are pinned.
+#   Transitive deps (huggingface-hub, transformers, tokenizers, etc.)
+#   are intentionally left unpinned so pip can resolve them without
+#   conflicts between sentence-transformers and other packages.
+
+# ── Application framework ───────────────────────────────────────────────────
+streamlit==1.67.0
+
+# ── LLM orchestration ──────────────────────────────────────────────────────
+langgraph==1.2.20
+langchain-core==1.7.6
+langchain-text-splitters==1.1.3
+
+# ── Embeddings + ML (let pip resolve huggingface-hub & transformers versions)
+sentence-transformers==6.2.0
+accelerate==1.15.0
+sentencepiece==0.2.3
+sacremoses==0.2.0
+
+# ── Vector database ─────────────────────────────────────────────────────────
+chromadb==1.5.9
+
+# ── PDF processing ──────────────────────────────────────────────────────────
+pymupdf==2.1
+
+# ── HTTP and configuration ──────────────────────────────────────────────────
+requests==2.34.2
+python-dotenv==1.2.4
+httpx==0.28.1
+
+# ── Data analysis ───────────────────────────────────────────────────────────
+pandas==3.1.1
+numpy==2.5.4
+
+# ── Pydantic ────────────────────────────────────────────────────────────────
+pydantic==2.14.3
+pydantic-settings==2.16.2
+
+# ── Evaluation ──────────────────────────────────────────────────────────────
+sacrebleu==2.6.0

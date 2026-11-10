@@ -1,0 +1,54 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# Environment files — NEVER bake secrets into image
+.env
+.env.*
+!.env.example
+
+# Test and development artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+*.log
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Local data — mount as volumes instead
+data/vector_db/
+data/processed/
+data/knowledge_base/
+
+# Large binary files
+*.whl
+*.zip
+*.tar.gz
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Documentation only
+docs/

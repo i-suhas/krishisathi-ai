@@ -1,0 +1,75 @@
+# KrishiSathi AI — Git Ignore Configuration
+
+# ── Virtual environment ──────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+
+# ── Python cache ─────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+
+# ── Environment and secrets — NEVER commit these ─────────────────────────────
+.env
+.env.local
+.env.production
+.streamlit/secrets.toml
+
+# ── Test artifacts ────────────────────────────────────────────────────────────
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# ── Build and packaging ───────────────────────────────────────────────────────
+dist/
+build/
+*.whl
+
+# ── Logs ─────────────────────────────────────────────────────────────────────
+*.log
+logs/
+
+# ── Data ─────────────────────────────────────────────────────────────────────
+# PDFs are committed so Streamlit Cloud can rebuild the vector DB at startup.
+# Remove these lines if your PDFs are private/licensed.
+# data/knowledge_base/english/*.pdf
+# data/knowledge_base/kannada/*.pdf
+
+# Processed chunks — commit so cloud doesn't need to re-ingest
+# data/processed/*.jsonl
+
+# ChromaDB vector database — large binary, rebuilt at startup on cloud
+data/vector_db/*
+!data/vector_db/.gitkeep
+
+# Market raw data
+data/market/raw/*
+!data/market/raw/.gitkeep
+data/market/processed/*
+!data/market/processed/.gitkeep
+
+# ── HuggingFace model weights — never commit these ───────────────────────────
+*.safetensors
+*.pt
+*.pth
+
+# ── Evaluation results ───────────────────────────────────────────────────────
+evaluation/eval_results.json
+
+# ── IDE ───────────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── OS ────────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
