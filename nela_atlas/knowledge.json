@@ -1,0 +1,121 @@
+{
+  "description": "Original English and Kannada summaries of public reference material. Each entry links to the source. Use local guidance for individual field decisions.",
+  "documents": [
+    {
+      "id": "soil-health-en",
+      "title": "Soil Health Card — Press Information Bureau, Government of India",
+      "url": "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=155036&id=155036&lang=2&reg=3",
+      "language": "en",
+      "text": "A Soil Health Card reports nutrient status for the tested holding, including major and trace nutrients, pH, electrical conductivity (EC) and organic carbon. Soil Health Card sampling is generally done after harvest or without a standing crop. The scheme uses trained collectors and approved testing laboratories. Use the results for the sampled field and check sampling instructions with the local agriculture office or laboratory.",
+      "keywords": ["soil health card", "soil sampling", "soil test report", "organic carbon", "electrical conductivity", "soil pH", "field sample"]
+    },
+    {
+      "id": "soil-health-kn",
+      "title": "Soil Health Card — Press Information Bureau, Government of India",
+      "url": "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=155036&id=155036&lang=2&reg=3",
+      "language": "kn",
+      "text": "ಮಣ್ಣಿನ ಆರೋಗ್ಯ ಚೀಟಿ ಪರೀಕ್ಷಿಸಿದ ಜಮೀನಿನ ಪೋಷಕಾಂಶಗಳ ಸ್ಥಿತಿಯನ್ನು ತಿಳಿಸುತ್ತದೆ. ಅದರಲ್ಲಿ ಪ್ರಮುಖ ಮತ್ತು ಸೂಕ್ಷ್ಮ ಪೋಷಕಾಂಶಗಳು, ಮಣ್ಣಿನ ಪಿಎಚ್, ವಿದ್ಯುತ್ ವಾಹಕತೆ ಮತ್ತು ಸಾವಯವ ಇಂಗಾಲದ ಫಲಿತಾಂಶಗಳು ಇರುತ್ತವೆ. ಸಾಮಾನ್ಯವಾಗಿ ಕೊಯ್ಲಿನ ನಂತರ ಅಥವಾ ನಿಂತ ಬೆಳೆ ಇಲ್ಲದಾಗ ತರಬೇತಿ ಪಡೆದ ಸಿಬ್ಬಂದಿ ಮಣ್ಣಿನ ಮಾದರಿಯನ್ನು ಸಂಗ್ರಹಿಸುತ್ತಾರೆ. ನಿಮ್ಮ ಜಮೀನಿನ ಮಾದರಿ ಸಂಗ್ರಹಿಸುವ ವಿಧಾನವನ್ನು ಸ್ಥಳೀಯ ಕೃಷಿ ಕಚೇರಿ ಅಥವಾ ಪ್ರಯೋಗಾಲಯದಲ್ಲಿ ಕೇಳಿ.",
+      "keywords": ["ಮಣ್ಣಿನ ಆರೋಗ್ಯ ಚೀಟಿ", "ಮಣ್ಣು ಪರೀಕ್ಷೆ", "ಮಣ್ಣಿನ ಪರೀಕ್ಷೆ", "ಮಣ್ಣಿನ ಮಾದರಿ", "ಸಾವಯವ ಇಂಗಾಲ", "ಪೋಷಕಾಂಶ", "ಪಿಎಚ್"]
+    },
+    {
+      "id": "raitha-kendra-en",
+      "title": "Agriculture — Vijayapura District, Government of Karnataka",
+      "url": "https://vijayapura.nic.in/en/agriculture/",
+      "language": "en",
+      "text": "Karnataka's Department of Agriculture set up Raitha Samparka Kendras at hobli level to connect farmers with local crop-production guidance and initial soil and seed testing facilities. Ask your nearest centre what services it offers, where samples are tested and what field details to provide.",
+      "keywords": ["raitha samparka kendra", "raita samparka kendra", "hobli", "extension office", "local agriculture office", "seed testing", "soil testing facility", "Vijayapura"]
+    },
+    {
+      "id": "raitha-kendra-kn",
+      "title": "Agriculture — Vijayapura District, Government of Karnataka",
+      "url": "https://vijayapura.nic.in/en/agriculture/",
+      "language": "kn",
+      "text": "ಕರ್ನಾಟಕದ ಕೃಷಿ ಇಲಾಖೆ ಹೋಬಳಿ ಮಟ್ಟದಲ್ಲಿ ರೈತ ಸಂಪರ್ಕ ಕೇಂದ್ರಗಳನ್ನು ಸ್ಥಾಪಿಸಿದೆ. ಇಲ್ಲಿ ಬೆಳೆ ಉತ್ಪಾದನೆಯ ಬಗ್ಗೆ ಸ್ಥಳೀಯ ಮಾಹಿತಿ ಹಾಗೂ ಪ್ರಾಥಮಿಕ ಮಣ್ಣು ಮತ್ತು ಬೀಜ ಪರೀಕ್ಷೆಯ ಸೌಲಭ್ಯಗಳ ಕುರಿತು ನೆರವು ಪಡೆಯಬಹುದು. ಲಭ್ಯವಿರುವ ಸೇವೆಗಳು ಮತ್ತು ಮಾದರಿಯನ್ನು ಎಲ್ಲಿಗೆ ಕೊಡಬೇಕು ಎಂಬುದನ್ನು ಹತ್ತಿರದ ಕೇಂದ್ರದಲ್ಲಿ ವಿಚಾರಿಸಿ.",
+      "keywords": ["ರೈತ ಸಂಪರ್ಕ ಕೇಂದ್ರ", "ಕೃಷಿ ಕಚೇರಿ", "ಹೋಬಳಿ", "ಬೀಜ ಪರೀಕ್ಷೆ", "ಮಣ್ಣು ಪರೀಕ್ಷೆಯ ಸೌಲಭ್ಯ", "ವಿಜಯಪುರ"]
+    },
+    {
+      "id": "drip-irrigation-en",
+      "title": "Irrigation Water Management, Chapter 6: Drip Irrigation — FAO",
+      "url": "https://www.fao.org/4/s8684e/s8684e07.htm",
+      "language": "en",
+      "text": "Drip irrigation uses emitters to deliver small amounts of water near the crop root zone. A filter traps suspended material before it can plug the small openings, and the filter needs periodic cleaning. Discharge is measured in litres per hour per emitter. Emitter discharge and elapsed time can estimate water delivered. Crop water needs still depend on factors such as crop stage, soil and weather.",
+      "keywords": ["drip irrigation", "drip filter", "emitters", "dripper", "clogging", "root zone", "litres per hour", "dripline"]
+    },
+    {
+      "id": "drip-irrigation-kn",
+      "title": "Irrigation Water Management, Chapter 6: Drip Irrigation — FAO",
+      "url": "https://www.fao.org/4/s8684e/s8684e07.htm",
+      "language": "kn",
+      "text": "ಹನಿ ನೀರಾವರಿಯಲ್ಲಿ ಡ್ರಿಪ್ಪರ್ ಮೂಲಕ ಬೇರುಗಳ ಬಳಿಗೆ ಸ್ವಲ್ಪಸ್ವಲ್ಪವಾಗಿ ನೀರು ತಲುಪುತ್ತದೆ. ನೀರಿನಲ್ಲಿರುವ ಕಣಗಳು ಡ್ರಿಪ್ಪರ್‌ನ ಸಣ್ಣ ರಂಧ್ರಗಳನ್ನು ಮುಚ್ಚದಂತೆ ಫಿಲ್ಟರ್ ತಡೆಯುತ್ತದೆ. ಫಿಲ್ಟರ್ ಅನ್ನು ನಿಯಮಿತವಾಗಿ ಸ್ವಚ್ಛಗೊಳಿಸಬೇಕು. ಪ್ರತಿ ಡ್ರಿಪ್ಪರ್‌ನ ಹರಿವನ್ನು ಗಂಟೆಗೆ ಲೀಟರ್‌ನಲ್ಲಿ ಅಳೆಯುತ್ತಾರೆ. ನೀರಿನ ಅಗತ್ಯವು ಬೆಳೆ ಹಂತ, ಮಣ್ಣು ಮತ್ತು ಹವಾಮಾನವನ್ನು ಅವಲಂಬಿಸಿದೆ.",
+      "keywords": ["ಹನಿ ನೀರಾವರಿ", "ಹನಿ ನೀರಾವರಿಯಲ್ಲಿ", "ಡ್ರಿಪ್ಪರ್", "ಫಿಲ್ಟರ್", "ಬೇರು", "ಗಂಟೆಗೆ ಲೀಟರ್", "ರಂಧ್ರ"]
+    },
+    {
+      "id": "imd-weather-en",
+      "title": "Met Centre Bengaluru — India Meteorological Department",
+      "url": "https://mausam.imd.gov.in/bengaluru/",
+      "language": "en",
+      "text": "IMD Met Centre Bengaluru publishes Karnataka district forecasts, warnings, short-term nowcasts and English and Kannada agrometeorological bulletins. Match a bulletin to your district and check its date and validity before planning field work. A district warning describes risk across an area. Pair it with local field and soil conditions for a farm decision.",
+      "keywords": ["IMD", "rain forecast", "district forecast", "rainfall warning", "nowcast", "weather bulletin", "agromet", "Karnataka weather", "district warning"]
+    },
+    {
+      "id": "imd-weather-kn",
+      "title": "Met Centre Bengaluru — India Meteorological Department",
+      "url": "https://mausam.imd.gov.in/bengaluru/",
+      "language": "kn",
+      "text": "ಭಾರತೀಯ ಹವಾಮಾನ ಇಲಾಖೆಯ ಬೆಂಗಳೂರು ಕೇಂದ್ರವು ಜಿಲ್ಲಾವಾರು ಹವಾಮಾನ ಮುನ್ಸೂಚನೆ, ಎಚ್ಚರಿಕೆ, ಅಲ್ಪಾವಧಿಯ ನೌಕಾಸ್ಟ್ ಮತ್ತು ಕನ್ನಡ ಕೃಷಿ ಹವಾಮಾನ ಬುಲೆಟಿನ್ ಪ್ರಕಟಿಸುತ್ತದೆ. ಹೊಲದ ಕೆಲಸ ಯೋಜಿಸುವ ಮೊದಲು ನಿಮ್ಮ ಜಿಲ್ಲೆಗೆ ಅನ್ವಯಿಸುವ ಪ್ರಕಟಣೆಯ ದಿನಾಂಕ ಮತ್ತು ಮಾನ್ಯ ಅವಧಿಯನ್ನು ಪರಿಶೀಲಿಸಿ. ಜಿಲ್ಲೆಯ ಎಚ್ಚರಿಕೆಯನ್ನು ಸ್ಥಳೀಯ ಮಣ್ಣು ಮತ್ತು ಹೊಲದ ಸ್ಥಿತಿಯೊಂದಿಗೆ ಪರಿಗಣಿಸಿ.",
+      "keywords": ["ಹವಾಮಾನ ಮುನ್ಸೂಚನೆ", "ಮಳೆ ಎಚ್ಚರಿಕೆ", "ಕೃಷಿ ಹವಾಮಾನ", "ಜಿಲ್ಲಾವಾರು", "ನೌಕಾಸ್ಟ್", "ಬುಲೆಟಿನ್", "ಭಾರತೀಯ ಹವಾಮಾನ ಇಲಾಖೆ"]
+    },
+    {
+      "id": "farm-compost-en",
+      "title": "On-farm composting methods — FAO",
+      "url": "https://www.fao.org/4/y5104e/y5104e05.htm",
+      "language": "en",
+      "text": "Aerobic composting uses microorganisms and oxygen to break down organic materials such as crop residues. Adequate air and moisture support the process. Very dry material decomposes slowly, while soaked material can restrict air movement. A curing period helps the material stabilize before use and reduces problems linked to applying immature compost.",
+      "keywords": ["farm compost", "composting", "compost pile", "compost maturity", "curing", "crop residues", "aerobic", "compost moisture", "compost aeration"]
+    },
+    {
+      "id": "farm-compost-kn",
+      "title": "On-farm composting methods — FAO",
+      "url": "https://www.fao.org/4/y5104e/y5104e05.htm",
+      "language": "kn",
+      "text": "ಕಾಂಪೋಸ್ಟ್ ತಯಾರಿಸುವಾಗ ಸೂಕ್ಷ್ಮಜೀವಿಗಳು ಗಾಳಿಯಲ್ಲಿರುವ ಆಮ್ಲಜನಕದ ನೆರವಿನಿಂದ ಬೆಳೆ ಅವಶೇಷಗಳಂತಹ ಸಾವಯವ ವಸ್ತುಗಳನ್ನು ಕೊಳೆಯಿಸುತ್ತವೆ. ಸಾಕಷ್ಟು ಗಾಳಿ ಮತ್ತು ತೇವಾಂಶ ಈ ಪ್ರಕ್ರಿಯೆಗೆ ನೆರವಾಗುತ್ತವೆ. ತುಂಬಾ ಒಣಗಿದರೆ ಕೊಳೆಯುವಿಕೆ ನಿಧಾನವಾಗುತ್ತದೆ. ಹೆಚ್ಚು ನೀರು ತುಂಬಿದರೆ ಗಾಳಿ ಹರಿಯಲು ಕಷ್ಟವಾಗುತ್ತದೆ. ಹೊಲಕ್ಕೆ ಬಳಸುವ ಮೊದಲು ಕಾಂಪೋಸ್ಟ್ ಚೆನ್ನಾಗಿ ಪಕ್ವವಾಗಲು ಸಮಯ ಕೊಡಿ.",
+      "keywords": ["ಕಾಂಪೋಸ್ಟ್", "ಸಾವಯವ ಗೊಬ್ಬರ", "ಬೆಳೆ ಅವಶೇಷ", "ಕಾಂಪೋಸ್ಟ್ ತೇವಾಂಶ", "ಪಕ್ವ", "ಆಮ್ಲಜನಕ", "ಗಾಳಿ"]
+    },
+    {
+      "id": "paddy-water-en",
+      "title": "Climate Smart Water Management Options for Rice — CCARDESA Knowledge Hub",
+      "url": "https://www.knowledgehub.ccardesa.org/sites/default/files/ickm-documents/KP11_2020_11_V3_Climate%20Smart%20Water%20Management%20Options%20for%20Rice_EN.pdf#page=13",
+      "language": "en",
+      "page": 13,
+      "text": "Alternate wetting and drying (AWD) in irrigated paddy means allowing the water level to fall between irrigations and checking it with a field water tube before rewatering. Water stress is a concern around flowering, when the guide maintains shallow flooding. Use crop stage and local recommendations to set the watering schedule for a specific field.",
+      "keywords": ["paddy water", "irrigated paddy", "alternate wetting and drying", "AWD", "paddy irrigation", "rice irrigation", "field water tube", "paddy flowering"]
+    },
+    {
+      "id": "paddy-water-kn",
+      "title": "Climate Smart Water Management Options for Rice — CCARDESA Knowledge Hub",
+      "url": "https://www.knowledgehub.ccardesa.org/sites/default/files/ickm-documents/KP11_2020_11_V3_Climate%20Smart%20Water%20Management%20Options%20for%20Rice_EN.pdf#page=13",
+      "language": "kn",
+      "page": 13,
+      "text": "ನೀರಾವರಿ ಭತ್ತದಲ್ಲಿ ಪರ್ಯಾಯ ಒದ್ದೆ ಮತ್ತು ಒಣಗಿಸುವ ವಿಧಾನ (AWD) ಎಂದರೆ ಎರಡು ನೀರಾವರಿಗಳ ನಡುವೆ ನೀರಿನ ಮಟ್ಟ ಇಳಿಯಲು ಬಿಡುವುದು. ಮತ್ತೆ ನೀರು ಬಿಡುವ ಮುನ್ನ ಹೊಲದಲ್ಲಿ ಅಳವಡಿಸಿದ ಕೊಳವೆಯಿಂದ ನೀರಿನ ಮಟ್ಟವನ್ನು ಗಮನಿಸುತ್ತಾರೆ. ಹೂ ಬಿಡುವ ಸಮಯದಲ್ಲಿ ನೀರಿನ ಕೊರತೆ ಉಂಟಾಗದಂತೆ ಹೊಲದಲ್ಲಿ ತೆಳುವಾಗಿ ನೀರು ನಿಲ್ಲಿಸುವುದನ್ನು ಕೈಪಿಡಿ ಸೂಚಿಸುತ್ತದೆ. ಬೆಳೆ ಹಂತ ಮತ್ತು ಸ್ಥಳೀಯ ಸಲಹೆಯ ಆಧಾರದಲ್ಲಿ ನೀರಾವರಿ ಸಮಯ ನಿಗದಿಪಡಿಸಿ.",
+      "keywords": ["ಭತ್ತ", "ಭತ್ತದ ನೀರಾವರಿ", "ತೆನೆ", "ಹೂ ಬಿಡುವ", "ನೀರುಮಟ್ಟ", "ಪರ್ಯಾಯ ಒದ್ದೆ", "ಭತ್ತಕ್ಕೆ ನೀರು"]
+    },
+    {
+      "id": "ragi-drainage-en",
+      "title": "Implementation Technical Manual, §8.3.3 Land Suitability for Finger Millet — Karnataka Land Resource Inventory",
+      "url": "https://cms.sujala3lri.karnataka.gov.in/Media/Default/Publication/Implimentation%20Technical%20Manual%20contents.pdf#page=106",
+      "language": "en",
+      "page": 106,
+      "text": "Finger millet is called ragi in Kannada and is largely rainfed across many Karnataka districts. The state land-suitability manual identifies poor drainage as a constraint. It describes well-drained loamy red and lateritic soils as suitable examples. Soil depth, coarse fragments and length of the growing season also affect suitability. Assess the local field rather than relying on soil colour alone.",
+      "keywords": ["finger millet", "ragi", "rainfed ragi", "millet soil", "red loam", "lateritic soil", "ragi drainage", "ragi land suitability", "waterlogging"]
+    },
+    {
+      "id": "ragi-drainage-kn",
+      "title": "Implementation Technical Manual, §8.3.3 Land Suitability for Finger Millet — Karnataka Land Resource Inventory",
+      "url": "https://cms.sujala3lri.karnataka.gov.in/Media/Default/Publication/Implimentation%20Technical%20Manual%20contents.pdf#page=106",
+      "language": "kn",
+      "page": 106,
+      "text": "ಕರ್ನಾಟಕದ ಹಲವು ಜಿಲ್ಲೆಗಳಲ್ಲಿ ರಾಗಿಯನ್ನು ಮಳೆಯಾಶ್ರಿತವಾಗಿ ಬೆಳೆಯುತ್ತಾರೆ. ರಾಜ್ಯದ ಭೂಸಂಪನ್ಮೂಲ ಕೈಪಿಡಿಯ ಪ್ರಕಾರ ನೀರು ಸರಿಯಾಗಿ ಬಸಿದು ಹೋಗದಿರುವುದು ರಾಗಿ ಬೆಳೆಗೆ ಒಂದು ಅಡ್ಡಿ. ಉತ್ತಮ ಒಳಚರಂಡಿಯಿರುವ ಕೆಂಪು ಗೋಡು ಮಣ್ಣು ಮತ್ತು ಲ್ಯಾಟರೈಟ್ ಮಣ್ಣು ಸೂಕ್ತವಾದ ಉದಾಹರಣೆಗಳು. ಮಣ್ಣಿನ ಆಳ, ಕಲ್ಲಿನ ತುಂಡುಗಳು ಮತ್ತು ಬೆಳೆ ಅವಧಿಯೂ ಜಮೀನಿನ ಸೂಕ್ತತೆಯನ್ನು ನಿರ್ಧರಿಸುತ್ತವೆ.",
+      "keywords": ["ರಾಗಿ", "ರಾಗಿಗೆ ಮಣ್ಣು", "ರಾಗಿ ಮಣ್ಣು", "ಸಿರಿಧಾನ್ಯ", "ಮಳೆಯಾಶ್ರಿತ ರಾಗಿ", "ಕೆಂಪು ಮಣ್ಣು", "ಲ್ಯಾಟರೈಟ್", "ಒಳಚರಂಡಿ", "ನೀರು ನಿಲ್ಲುವ"]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+services:
+  inference:
+    image: ollama/ollama:0.11.10
+    environment:
+      OLLAMA_NUM_PARALLEL: '1'
+      OLLAMA_MAX_LOADED_MODELS: '2'
+    volumes:
+      - models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  download-models:
+    image: ollama/ollama:0.11.10
+    depends_on:
+      inference:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://inference:11434
+      CHAT_MODEL: ${ATLAS_CHAT_MODEL:-qwen3:0.6b}
+      EMBED_MODEL: ${ATLAS_EMBED_MODEL:-embeddinggemma:latest}
+    entrypoint: ["/bin/sh", "-ec"]
+    command: ['ollama pull "$${CHAT_MODEL}" && ollama pull "$${EMBED_MODEL}"']
+
+  atlas:
+    build:
+      context: .
+      dockerfile: Dockerfile.atlas
+    depends_on:
+      download-models:
+        condition: service_completed_successfully
+    ports:
+      - "3000:3000"
+    environment:
+      OLLAMA_BASE_URL: http://inference:11434
+      ATLAS_CHAT_MODEL: ${ATLAS_CHAT_MODEL:-qwen3:0.6b}
+      ATLAS_EMBED_MODEL: ${ATLAS_EMBED_MODEL:-embeddinggemma:latest}
+      ATLAS_VECTOR_PATH: /data/qdrant
+      ATLAS_CONTEXT_WINDOW: ${ATLAS_CONTEXT_WINDOW:-3072}
+      ATLAS_MAX_OUTPUT_TOKENS: ${ATLAS_MAX_OUTPUT_TOKENS:-128}
+      ATLAS_OLLAMA_THREADS: ${ATLAS_OLLAMA_THREADS:-2}
+      ATLAS_MODEL_TIMEOUT: ${ATLAS_MODEL_TIMEOUT:-30}
+      ATLAS_ENABLE_WEATHER: ${ATLAS_ENABLE_WEATHER:-true}
+    volumes:
+      - vectors:/data/qdrant
+
+volumes:
+  models:
+  vectors:

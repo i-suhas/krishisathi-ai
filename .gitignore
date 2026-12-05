@@ -2,6 +2,9 @@
 
 # ── Virtual environment ──────────────────────────────────────────────────────
 .venv/
+.venv-atlas/
+web/node_modules/
+data/atlas-qdrant/
 venv/
 env/
 
