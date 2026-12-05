@@ -15,11 +15,10 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import AliasChoices, BaseModel, Field
 
-from .engine import (
-    EvidenceIndex, INJECTION, LANGUAGE_PATTERN, Ollama, Settings,
-    answer_language, lexical_relevance, load_sources, model_present, terms,
-)
-from .tools import calculator_request, fetch_weather, requested_weather
+from .engine import EvidenceIndex, INJECTION, Ollama, Settings, answer_language, load_sources, model_present
+from .field_brief import field_brief_router
+from .grounding import build_proof, scope_issue
+from .tools import calculator_request, fetch_weather, requested_weather, weather_citation, weather_scope_issue
 
 
 LOGGER = logging.getLogger(__name__)
@@ -27,16 +26,26 @@ DOSAGE = re.compile(r"\b(?:dose|dosage|mixing ratio|how (?:much|many))\b|ಪ್�
 CHEMICAL = re.compile(r"\b(?:pesticide|herbicide|fungicide|insecticide|chlorpyrifos|glyphosate|chemical)\b|ಕೀಟನಾಶಕ|ರಾಸಾಯನಿಕ", re.I)
 TEXT = {
     "en": {
-        "insufficient_evidence": "I couldn’t find enough evidence in the library to answer that question. Try naming the crop or practice you want to learn about.",
-        "model_unavailable": "The local language model is unavailable. Any matching library excerpts are shown below.",
+        "insufficient_evidence": "The library doesn’t establish that claim or cover the question as asked.",
+        "clarify": "Which part of the crop or practice are you asking about? I can look up general guidance or a named source.",
+        "field": "The available references don’t establish a schedule or recommendation for your field.",
+        "field_clarify": "Are you looking for general guidance on the crop and growth stage, or a field-specific recommendation from a local agricultural adviser?",
+        "weather_period": "The weather tool only reports current conditions. For other times, consult an official dated forecast or bulletin.",
+        "weather_location": "The weather tool needs one supported city to identify the location.",
+        "weather_clarify": "Would you like current conditions in Bengaluru, Mysuru, Mandya, Dharwad or Shivamogga?",
         "rejected": "I can help with agricultural questions grounded in the Nela Atlas library.",
         "dosage": "Check the approved product label and ask your local Raitha Samparka Kendra or a qualified agricultural advisor about application rates.",
         "calculation_error": "I couldn’t evaluate that calculation. Use ordinary arithmetic and avoid dividing by zero.",
         "weather_error": "Current weather is unavailable. Try again later.",
     },
     "kn": {
-        "insufficient_evidence": "ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರಿಸಲು ಗ್ರಂಥಾಲಯದಲ್ಲಿ ಸಾಕಷ್ಟು ಮಾಹಿತಿ ಸಿಗಲಿಲ್ಲ. ಬೆಳೆ ಅಥವಾ ಕೃಷಿ ಪದ್ಧತಿಯ ಹೆಸರನ್ನು ತಿಳಿಸಿ.",
-        "model_unavailable": "ಸ್ಥಳೀಯ ಭಾಷಾ ಮಾದರಿ ಈಗ ಲಭ್ಯವಿಲ್ಲ. ಸಂಬಂಧಿತ ಗ್ರಂಥಾಲಯದ ಮೂಲಗಳನ್ನು ಕೆಳಗೆ ನೀಡಲಾಗಿದೆ.",
+        "insufficient_evidence": "ಈ ಪ್ರಶ್ನೆಗೆ ಅಥವಾ ಹೇಳಿಕೆಗೆ ಗ್ರಂಥಾಲಯದಲ್ಲಿ ಸಾಕಷ್ಟು ಆಧಾರ ಸಿಗಲಿಲ್ಲ.",
+        "clarify": "ಬೆಳೆ ಅಥವಾ ಕೃಷಿ ಪದ್ಧತಿಯ ಯಾವ ಭಾಗದ ಬಗ್ಗೆ ಕೇಳುತ್ತಿದ್ದೀರಿ? ಸಾಮಾನ್ಯ ಮಾರ್ಗದರ್ಶನ ಅಥವಾ ನಿರ್ದಿಷ್ಟ ಮೂಲವನ್ನು ಹುಡುಕಬಹುದು.",
+        "field": "ನಿಮ್ಮ ಹೊಲಕ್ಕೆ ಸೂಕ್ತವಾದ ವೇಳಾಪಟ್ಟಿ ಅಥವಾ ಸಲಹೆ ನೀಡಲು ಗ್ರಂಥಾಲಯದಲ್ಲಿ ಸಾಕಷ್ಟು ಮಾಹಿತಿ ಇಲ್ಲ.",
+        "field_clarify": "ಬೆಳೆ ಮತ್ತು ಅದರ ಹಂತದ ಸಾಮಾನ್ಯ ಮಾರ್ಗದರ್ಶನ ಬೇಕೇ, ಅಥವಾ ನಿಮ್ಮ ಹೊಲಕ್ಕೆ ಸ್ಥಳೀಯ ಕೃಷಿ ತಜ್ಞರ ಸಲಹೆ ಬೇಕೇ?",
+        "weather_period": "ಈ ಸಾಧನವು ಪ್ರಸ್ತುತ ಹವಾಮಾನವನ್ನು ಮಾತ್ರ ತೋರಿಸುತ್ತದೆ. ಬೇರೆ ಸಮಯಕ್ಕೆ ದಿನಾಂಕವಿರುವ ಅಧಿಕೃತ ಮುನ್ಸೂಚನೆಯನ್ನು ನೋಡಿ.",
+        "weather_location": "ಹವಾಮಾನ ತಿಳಿಯಲು ಸಾಧನ ಬೆಂಬಲಿಸುವ ಒಂದು ನಗರದ ಹೆಸರು ಬೇಕು.",
+        "weather_clarify": "ಬೆಂಗಳೂರು, ಮೈಸೂರು, ಮಂಡ್ಯ, ಧಾರವಾಡ ಅಥವಾ ಶಿವಮೊಗ್ಗದ ಪ್ರಸ್ತುತ ಹವಾಮಾನ ಬೇಕೇ?",
         "rejected": "ನೇಲಾ ಅಟ್ಲಸ್ ಗ್ರಂಥಾಲಯದಲ್ಲಿರುವ ಕೃಷಿ ಪ್ರಶ್ನೆಗಳಿಗೆ ನಾನು ಸಹಾಯ ಮಾಡಬಲ್ಲೆ.",
         "dosage": "ಬಳಕೆಯ ಪ್ರಮಾಣಕ್ಕಾಗಿ ಉತ್ಪನ್ನದ ಅಧಿಕೃತ ಲೇಬಲ್ ನೋಡಿ ಮತ್ತು ಸ್ಥಳೀಯ ರೈತ ಸಂಪರ್ಕ ಕೇಂದ್ರ ಅಥವಾ ಅರ್ಹ ಕೃಷಿ ತಜ್ಞರನ್ನು ಸಂಪರ್ಕಿಸಿ.",
         "calculation_error": "ಲೆಕ್ಕ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಸಾಮಾನ್ಯ ಗಣಿತ ಬಳಸಿ ಮತ್ತು ಶೂನ್ಯದಿಂದ ಭಾಗಿಸಬೇಡಿ.",
@@ -65,6 +74,7 @@ def create_app(settings: Settings | None = None, ollama: Ollama | None = None) -
         weather_client.close()
 
     app = FastAPI(title="Nela Atlas", version="1.0.0", lifespan=lifespan)
+    app.include_router(field_brief_router(sources, settings.weather_enabled, weather_client))
 
     @app.get("/api/status")
     @app.get("/api/health")
@@ -96,11 +106,12 @@ def create_app(settings: Settings | None = None, ollama: Ollama | None = None) -
         language = answer_language(question, request.language)
         messages = TEXT[language]
 
-        def reply(answer, status_name="answered", *, citations=(), tool=None, generation=None, mode=None):
+        def reply(answer, status_name="answered", *, citations=(), tool=None, generation=None, mode=None, evidence=(), clarification=None):
             return {
                 "answer": answer, "language": language, "status": status_name,
                 "model": settings.chat_model, "provider": "ollama" if generation is not None else None,
                 "citations": list(citations), "tools": [tool] if tool else [],
+                "evidence": list(evidence), "clarification": clarification,
                 "answer_mode": mode,
                 "usage": {
                     "input_tokens": (generation or {}).get("prompt_eval_count"),
@@ -141,6 +152,12 @@ def create_app(settings: Settings | None = None, ollama: Ollama | None = None) -
                 "name": "calculator", "status": "success", "summary": summary, "origin": origin,
             }, generation=generation, mode="tool")
 
+        if scope_issue(question):
+            return reply(messages["field"], "insufficient_evidence", clarification=messages["field_clarify"])
+        weather_issue = weather_scope_issue(question)
+        if weather_issue:
+            return reply(messages[f"weather_{weather_issue}"], "insufficient_evidence", clarification=messages["weather_clarify"])
+
         location = requested_weather(question) if settings.weather_enabled else None
         if location is not None:
             generation, origin = tool_plan("weather", "city", location[0], "Read current weather for a supported city.")
@@ -153,44 +170,42 @@ def create_app(settings: Settings | None = None, ollama: Ollama | None = None) -
                 summary = f"{weather['city']} ಹವಾಮಾನ: {weather['temperature_c']:g} °C, ಮಳೆ {weather['precipitation_mm']:g} mm, ಗಾಳಿ {weather['wind_kmh']:g} km/h."
             else:
                 summary = f"Current conditions in {weather['city']} are {weather['temperature_c']:g} °C, {weather['precipitation_mm']:g} mm precipitation, and {weather['wind_kmh']:g} km/h wind."
-            citation = {
-                "id": "open-meteo", "title": "Open-Meteo", "url": "https://open-meteo.com/", "language": "en",
-                "excerpt": f"Current weather for {weather['city']} at {weather['time']} IST.", "page": None,
-            }
+            citation = weather_citation(weather)
             return reply(summary, citations=[citation], tool={"name": "weather", "status": "success", "summary": citation["excerpt"], "origin": origin}, generation=generation, mode="tool")
 
         tags = ollama.status()
         candidates = index.retrieve(question, language, model_present(tags, settings.embedding_model))
-        if not candidates:
-            return reply(messages["insufficient_evidence"], "insufficient_evidence")
+        proof = build_proof(question, language, (*candidates, *(source for source in sources if source not in candidates)))
+        if proof is None:
+            return reply(messages["insufficient_evidence"], "insufficient_evidence", clarification=messages["clarify"])
+
+        def grounded(claims, mode, generation=None):
+            return reply(
+                "\n\n".join(claim.text for claim in claims),
+                citations=[claims[0].citation()], evidence=[claim.evidence() for claim in claims],
+                generation=generation, mode=mode,
+            )
+
         if not model_present(tags, settings.chat_model):
-            return reply(messages["model_unavailable"], "model_unavailable", citations=[source.citation() for source in candidates])
+            return grounded(proof.fallback, "extractive")
 
-        query_terms = terms(question)
-        fallback = next((
-            source for source in candidates
-            if source.language == language and lexical_relevance(query_terms, source) >= 0.3
-        ), None)
-        generation = None
+        choices = {str(i): claim for i, claim in enumerate(proof.candidates, start=1)}
         try:
-            generation = ollama.generate(question, language, candidates)
+            generation = ollama.select_claims(question, [(key, claim.text) for key, claim in choices.items()])
         except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
-            LOGGER.warning("Atlas generation unavailable (%s)", type(exc).__name__)
-            if fallback is not None:
-                return reply(fallback.text[:650], citations=[fallback.citation()], mode="extractive")
-            return reply(messages["model_unavailable"], "model_unavailable", citations=[source.citation() for source in candidates])
+            LOGGER.warning("Atlas evidence selection unavailable (%s)", type(exc).__name__)
+            return grounded(proof.fallback, "extractive")
 
-        answer, cited_ids = read_answer(generation)
-        if answer is None and fallback is not None:
-            return reply(fallback.text[:650], citations=[fallback.citation()], generation=generation, mode="extractive")
-        if not answer:
-            return reply(messages["insufficient_evidence"], "insufficient_evidence", generation=generation)
-        selected = [source for source in candidates if source.id in cited_ids]
-        if not selected or len(selected) != len(cited_ids) or (language == "kn" and not LANGUAGE_PATTERN.search(answer)):
-            if fallback is None:
-                return reply(messages["insufficient_evidence"], "insufficient_evidence", generation=generation)
-            return reply(fallback.text[:650], citations=[fallback.citation()], generation=generation, mode="extractive")
-        return reply(answer[:1400], citations=[source.citation() for source in selected], generation=generation, mode="generated")
+        selection = read_claim_ids(generation)
+        if selection == []:
+            if proof.exact_reference(question):
+                return grounded(proof.fallback, "extractive", generation)
+            return reply(messages["insufficient_evidence"], "insufficient_evidence", generation=generation, clarification=messages["clarify"])
+        if selection and all(key in choices for key in selection):
+            claims = [choices[key] for key in selection]
+            if proof.covers(claims):
+                return grounded(claims, "generated", generation)
+        return grounded(proof.fallback, "extractive", generation)
 
     web_dir = Path(os.getenv("ATLAS_WEB_DIST", str(Path(__file__).resolve().parent.parent / "web" / "dist")))
     if (web_dir / "index.html").is_file():
@@ -202,23 +217,19 @@ def create_app(settings: Settings | None = None, ollama: Ollama | None = None) -
     return app
 
 
-def read_answer(response: dict) -> tuple[str | None, set[str]]:
+def read_claim_ids(response: dict) -> list[str] | None:
+    """Decode a selection only. Model-written answer text is never rendered."""
     try:
         content = response["message"]["content"]
         payload = json.loads(content)
-        answer = payload["answer"]
-        citations = payload["citations"]
-        if not isinstance(answer, str) or not isinstance(citations, list):
-            return None, set()
-        if not all(isinstance(citation, str) for citation in citations):
-            return None, set()
-        answer = answer.strip()
-        boundaries = list(re.finditer(r"[.!?।](?=\s|$)", answer))
-        if boundaries:
-            answer = answer[:boundaries[-1].end()]
-        return answer, set(citations)
+        if not isinstance(payload, dict) or payload.keys() != {"claims"}:
+            return None
+        claims = payload["claims"]
+        if isinstance(claims, list) and len(claims) <= 3 and all(isinstance(claim, str) for claim in claims) and len(set(claims)) == len(claims):
+            return claims
     except (KeyError, TypeError, ValueError):
-        return None, set()
+        pass
+    return None
 
 
 def tool_origin(response: dict, name: str, parameter: str, value: str) -> str:

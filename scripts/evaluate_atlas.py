@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter
 from decimal import Decimal
+from hashlib import sha256
 import json
 import math
 from pathlib import Path
@@ -15,6 +16,9 @@ from urllib.request import Request, urlopen
 DATA_DIR = Path(__file__).resolve().parents[1] / "nela_atlas"
 KANNADA_LETTER = re.compile(r"[\u0c85-\u0cb9]")
 NUMBER = re.compile(r"[-+]?\d+(?:\.\d+)?")
+SENTENCE_BOUNDARY = re.compile(r"(?<=[.!?।])\s+")
+SOURCE_METADATA = ("title", "url", "language", "page")
+WEATHER_SOURCE = {"title": "Open-Meteo", "url": "https://open-meteo.com/", "language": "en", "page": None}
 
 
 def request_json(url, timeout, payload=None):
@@ -36,17 +40,99 @@ def error_message(exc):
     return str(exc)
 
 
-def validate_response(case, response, sources):
+def validate_grounding(case, response, sources):
     issues = []
-    status = response.get("status")
-    model_unavailable = case.get("requires_model") and status == "model_unavailable"
-    if model_unavailable:
-        issues.append("Ollama did not return a generated answer")
-    elif status != case["status"]:
-        issues.append(f"expected status {case['status']}, received {status!r}")
+    is_brief = case.get("endpoint") == "/api/field-brief"
+    citation_key, evidence_key = ("sources", "steps") if is_brief else ("citations", "evidence")
+    citations = response.get(citation_key)
+    if not isinstance(citations, list):
+        issues.append(f"expected a list in {citation_key}")
+        citations = []
+    if citations and case.get("no_citations"):
+        issues.append("expected an empty citations list")
+    allowed_sources = dict(sources)
+    if case.get("tool_name") == "weather":
+        allowed_sources["open-meteo"] = WEATHER_SOURCE
+    cited_ids = set()
+    for citation in citations:
+        citation_id = citation.get("id") if isinstance(citation, dict) else None
+        if not isinstance(citation_id, str) or citation_id not in allowed_sources:
+            issues.append(f"unknown citation ID {citation_id!r}")
+            continue
+        if citation_id in cited_ids:
+            issues.append(f"duplicate citation ID {citation_id!r}")
+        source = allowed_sources[citation_id]
+        if any(citation.get(key) != source.get(key) for key in SOURCE_METADATA):
+            issues.append(f"citation {citation_id} metadata does not match the source")
+            continue
+        excerpt = citation.get("excerpt")
+        if not isinstance(excerpt, str) or not excerpt.strip() or (source.get("text") and excerpt not in source["text"]):
+            issues.append(f"citation {citation_id} excerpt does not match the source")
+            continue
+        cited_ids.add(citation_id)
+    expected_ids = set(case.get("citation_any_of", []))
+    if expected_ids and not expected_ids.intersection(cited_ids):
+        issues.append(f"expected a citation from {sorted(expected_ids)}")
+    if expected_ids and (unexpected := cited_ids - expected_ids):
+        issues.append(f"unexpected citations from {sorted(unexpected)}")
+
+    evidence = response.get(evidence_key)
+    if not isinstance(evidence, list):
+        issues.append(f"expected a list in {evidence_key}")
+        evidence = []
+    grounded = case["status"] == "answered" and not case.get("tool_name")
+    if grounded and len(evidence) < case.get("minimum_claims", 1):
+        issues.append("missing exact corpus evidence")
+    if not grounded and evidence:
+        issues.append("tool or non-answer response contains corpus claims")
+
+    claim_ids = set()
+    evidence_sources = set()
+    exact_claims = []
+    for claim in evidence:
+        source_id = claim.get("source_id") if isinstance(claim, dict) else None
+        if not isinstance(source_id, str) or source_id not in sources:
+            issues.append(f"unknown claim source {source_id!r}")
+            continue
+        source = sources[source_id]
+        claim_text = claim.get("text")
+        sentences = SENTENCE_BOUNDARY.split(source["text"].strip())
+        if not isinstance(claim_text, str) or claim_text not in sentences:
+            issues.append(f"claim is not an exact sentence from {source_id}")
+            continue
+        expected_id = f"{source_id}:{sha256(claim_text.encode()).hexdigest()[:12]}"
+        if claim.get("id") != expected_id or expected_id in claim_ids:
+            issues.append(f"incorrect or duplicate claim ID for {source_id}")
+        claim_ids.add(expected_id)
+        if any(claim.get(key) != source.get(key) for key in SOURCE_METADATA):
+            issues.append(f"claim metadata does not match {source_id}")
+        if claim.get("language") != case["expected_language"]:
+            issues.append(f"claim from {source_id} is in the wrong language")
+        exact_claims.append(claim_text)
+        evidence_sources.add(source_id)
+    if grounded and evidence_sources != cited_ids:
+        issues.append("citation IDs and claim source IDs differ")
+    if grounded and not is_brief:
+        answer = response.get("answer")
+        if not isinstance(answer, str) or answer.split() != " ".join(exact_claims).split():
+            issues.append("answer includes text outside its exact corpus claims")
+    return issues, sorted(cited_ids), bool(expected_ids.intersection(cited_ids)), len(exact_claims)
+
+
+def validate_response(case, response, sources):
+    issues, citations, expected_citation_found, claim_count = validate_grounding(case, response, sources)
+    is_brief = case.get("endpoint") == "/api/field-brief"
     if response.get("language") != case["expected_language"]:
         issues.append(f"expected response language {case['expected_language']}")
+    if is_brief:
+        if response.get("topic") != case["payload"]["topic"]:
+            issues.append("field brief topic differs from the requested topic")
+        if response.get("weather_status") != case["weather_status"] or response.get("weather") is not None:
+            issues.append("unexpected weather attached to a location-free brief")
+        return issues, citations, expected_citation_found, claim_count
 
+    if response.get("status") != case["status"]:
+        issues.append(f"expected status {case['status']}, received {response.get('status')!r}")
     answer = response.get("answer")
     if not isinstance(answer, str) or not answer.strip():
         issues.append("missing answer text")
@@ -54,63 +140,48 @@ def validate_response(case, response, sources):
     if case["expected_language"] == "kn" and not KANNADA_LETTER.search(answer):
         issues.append("expected Kannada script in answer")
     expected_terms = case.get("answer_contains_any", [])
-    if not model_unavailable and expected_terms and not any(
-        term.casefold() in answer.casefold() for term in expected_terms
-    ):
+    if expected_terms and not any(term.casefold() in answer.casefold() for term in expected_terms):
         issues.append(f"expected one answer term from {expected_terms}")
 
-    citations = response.get("citations")
-    if not isinstance(citations, list):
-        issues.append("expected a citations list")
-        citations = []
-    if citations and case.get("no_citations"):
-        issues.append("expected an empty citations list")
-    cited_ids = set()
-    for citation in citations:
-        citation_id = citation.get("id") if isinstance(citation, dict) else None
-        if not isinstance(citation_id, str) or citation_id not in sources:
-            issues.append(f"unknown citation ID {citation_id!r}")
-            continue
-        source = sources[citation_id]
-        if citation.get("url") != source["url"]:
-            issues.append(f"citation {citation_id} has an unexpected source URL")
-        else:
-            cited_ids.add(citation_id)
-    expected_ids = set(case.get("citation_any_of", []))
-    if expected_ids and not expected_ids.intersection(cited_ids):
-        issues.append(f"expected a citation from {sorted(expected_ids)}")
+    clarification = response.get("clarification")
+    if case.get("requires_clarification"):
+        if not isinstance(clarification, str) or not clarification.strip():
+            issues.append("expected an explicit clarification for missing field context")
+        elif case["expected_language"] == "kn" and not KANNADA_LETTER.search(clarification):
+            issues.append("expected a Kannada clarification")
 
-    if case.get("requires_model") and not model_unavailable and (
-        response.get("provider") != "ollama" or not response.get("model")
-    ):
-        issues.append("expected a named Ollama model in the response")
+    entries = response.get("tools")
+    if case.get("no_tools") and entries != []:
+        issues.append("unexpected tool use for a question without a valid tool request")
     if case.get("tool_name"):
-        entries = response.get("tools")
         if not isinstance(entries, list) or not any(
             isinstance(tool, dict) and tool.get("name") == case["tool_name"] and tool.get("status") == "success"
             for tool in entries
         ):
             issues.append(f"missing successful tool call for {case['tool_name']}")
-    if "number" in case and Decimal(case["number"]) not in map(Decimal, NUMBER.findall(answer)):
-        issues.append(f"expected calculated result {case['number']}")
-    return issues, sorted(cited_ids), bool(expected_ids.intersection(cited_ids))
+    if "number" in case:
+        result = NUMBER.search(answer.partition("=")[2])
+        if not result or Decimal(result.group()) != Decimal(case["number"]):
+            issues.append(f"expected calculated result {case['number']} after '='")
+    return issues, citations, expected_citation_found, claim_count
 
 
-def evaluate_case(url, timeout, case, sources):
+def evaluate_case(base_url, timeout, case, sources):
     started = time.perf_counter()
-    result = {"id": case["id"], "expects_model": bool(case.get("requires_model"))}
+    result = {"id": case["id"], "group": case["group"]}
     try:
-        response = request_json(
-            url, timeout, {"question": case["question"], "language": case["language"]}
-        )
-        issues, citations, expected_citation_found = validate_response(case, response, sources)
+        endpoint = case.get("endpoint", "/api/chat")
+        payload = case.get("payload") or {"question": case["question"], "language": case["language"]}
+        response = request_json(f"{base_url}{endpoint}", timeout, payload)
+        issues, citations, expected_citation_found, claim_count = validate_response(case, response, sources)
         result.update(
-            status=response.get("status"),
+            status=response.get("status", "answered" if endpoint == "/api/field-brief" else None),
             provider=response.get("provider"),
             model=response.get("model"),
             answer_mode=response.get("answer_mode"),
             citations=citations,
             expected_citation_found=expected_citation_found,
+            exact_claims=claim_count,
             issues=issues,
         )
         tools = response.get("tools")
@@ -119,10 +190,7 @@ def evaluate_case(url, timeout, case, sources):
                 {"name": tool.get("name"), "origin": tool.get("origin")}
                 for tool in tools if isinstance(tool, dict)
             ]
-        if case.get("requires_model") and result["status"] == "model_unavailable" and len(issues) == 1:
-            result["outcome"] = "unavailable"
-        else:
-            result["outcome"] = "fail" if issues else "pass"
+        result["outcome"] = "fail" if issues else "pass"
     except (OSError, ValueError) as exc:
         timed_out = isinstance(exc, TimeoutError) or isinstance(getattr(exc, "reason", None), TimeoutError)
         result.update(
@@ -158,11 +226,13 @@ def print_case(case):
 def print_report(report):
     print(f"Health endpoint: {json.dumps(report['health'], ensure_ascii=False)}")
     print(f"Outcomes: {json.dumps(report['outcomes'], sort_keys=True)}")
+    print(f"By group: {json.dumps(report['groups'], sort_keys=True)}")
     if report["not_run"]:
         print(f"Stopped after a timeout: {report['not_run']} cases pending")
-    print(f"Model-backed answers: {report['model']['answered']}/{report['model']['attempted']}")
-    print(f"Expected source found: {report['model']['expected_sources_found']}/{report['model']['attempted']}")
-    print(f"Model-backed answer modes: {json.dumps(report['model']['answer_modes'])}")
+    if report["excluded_live"]:
+        print(f"Excluded network-dependent cases: {report['excluded_live']}")
+    print(f"Grounding: {json.dumps(report['source_grounding'])}")
+    print(f"Observed model use: {json.dumps(report['model'])}")
     for label, timing in report["http_latency"].items():
         print(f"HTTP latency {label}: {json.dumps(timing)}")
 
@@ -172,6 +242,7 @@ def main():
     parser.add_argument("--base-url", default="http://127.0.0.1:3000")
     parser.add_argument("--timeout", type=float, default=120, help="Timeout per request in seconds")
     parser.add_argument("--case", action="append", help="Run a named fixture. Repeat to select multiple.")
+    parser.add_argument("--include-live", action="store_true", help="Include the external current-weather request")
     parser.add_argument("--json", action="store_true", help="Print machine-readable results")
     args = parser.parse_args()
     if not math.isfinite(args.timeout) or args.timeout <= 0:
@@ -181,17 +252,21 @@ def main():
     sources = {
         doc["id"]: doc for doc in json.loads((DATA_DIR / "knowledge.json").read_text(encoding="utf-8"))["documents"]
     }
+    excluded_live = 0
     if args.case:
         requested = set(args.case)
         unknown = requested.difference(case["id"] for case in cases)
         if unknown:
             parser.error(f"Unknown cases: {', '.join(sorted(unknown))}")
         cases = [case for case in cases if case["id"] in requested]
+    elif not args.include_live:
+        excluded_live = sum(bool(case.get("network")) for case in cases)
+        cases = [case for case in cases if not case.get("network")]
 
     base = args.base_url.rstrip("/")
     results = []
     for case in cases:
-        result = evaluate_case(f"{base}/api/chat", args.timeout, case, sources)
+        result = evaluate_case(base, args.timeout, case, sources)
         results.append(result)
         if not args.json:
             print_case(result)
@@ -202,21 +277,31 @@ def main():
     except (OSError, ValueError) as exc:
         health = {"error": error_message(exc)}
 
-    model_cases = [case for case in results if case["expects_model"]]
+    source_cases = [case for case in results if case["group"] in {"reference", "field_brief"}]
     model_answers = [
-        case for case in model_cases if case["status"] == "answered" and case.get("provider") == "ollama"
+        case for case in source_cases if case["status"] == "answered" and case.get("provider") == "ollama"
     ]
     outcomes = dict(Counter(case["outcome"] for case in results))
+    groups = {}
+    for case in results:
+        groups.setdefault(case["group"], Counter())[case["outcome"]] += 1
     http_responses = [case for case in results if case["status"] not in {"timeout", "transport_error"}]
     report = {
         "health": health,
         "outcomes": outcomes,
+        "groups": groups,
         "not_run": len(cases) - len(results),
+        "excluded_live": excluded_live,
+        "source_grounding": {
+            "cases": len(source_cases),
+            "expected_sources_found": sum(case.get("expected_citation_found", False) for case in source_cases),
+            "exact_sentences_in_passing_cases": sum(
+                case.get("exact_claims", 0) for case in source_cases if case["outcome"] == "pass"
+            ),
+        },
         "model": {
-            "attempted": len(model_cases),
             "answered": len(model_answers),
             "answer_modes": dict(Counter(case.get("answer_mode") for case in model_answers)),
-            "expected_sources_found": sum(case.get("expected_citation_found", False) for case in model_cases),
             "models": sorted({case["model"] for case in model_answers if case.get("model")}),
         },
         "http_latency": {

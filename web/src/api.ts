@@ -9,11 +9,43 @@ export interface Source {
   page?: number | string | null;
 }
 
+export interface Evidence {
+  id: string;
+  text: string;
+  source_id: string;
+  title: string;
+  url: string;
+  page?: number | string | null;
+  language: Language;
+}
+
+export type FieldTopic = 'paddy_water' | 'ragi_soil' | 'drip_check' | 'soil_test' | 'compost_check';
+export type FieldCity = 'bengaluru' | 'mysuru' | 'mandya' | 'dharwad' | 'shivamogga';
+
+interface WeatherObservation {
+  city: string;
+  temperature_c: number;
+  precipitation_mm: number;
+  wind_kmh: number;
+  time: string;
+}
+
+export interface FieldBriefResult {
+  topic: FieldTopic;
+  language: Language;
+  steps: Evidence[];
+  sources: Source[];
+  weather: WeatherObservation | null;
+  weather_status: 'not_requested' | 'available' | 'unavailable';
+}
+
 export interface ChatResult {
   answer: string;
   language: Language;
   status: 'answered' | 'insufficient_evidence' | 'model_unavailable' | 'rejected';
   citations: Source[];
+  evidence?: Evidence[];
+  clarification?: string | null;
   tools: { name: string; summary: string; status?: string; origin?: string }[];
   model: string;
   latency_ms: number;
@@ -56,4 +88,13 @@ export function fetchStatus(signal?: AbortSignal) {
 
 export function fetchSources(signal?: AbortSignal) {
   return request<{ sources: Source[] }>('/sources', { signal });
+}
+
+export function createFieldBrief(topic: FieldTopic, city: FieldCity | '', language: Language, signal: AbortSignal) {
+  return request<FieldBriefResult>('/field-brief', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ topic, city: city || undefined, language }),
+    signal,
+  });
 }

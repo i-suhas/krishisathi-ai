@@ -2,13 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent } from 'react';
 import {
   Activity, ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, AudioLines, BookOpen, Calculator,
-  Check, ChevronRight, CircleAlert, CloudSun, Droplet, FileText, Globe2, Leaf, LoaderCircle, Menu, Mic,
+  Check, ChevronRight, CircleAlert, ClipboardCheck, CloudSun, Droplet, FileText, Globe2, Leaf, LoaderCircle, Menu, Mic,
   Plus, RefreshCw, Search, Sprout, Square, X,
 } from 'lucide-react';
 import { askQuestion, fetchSources, fetchStatus } from './api';
 import type { ChatResult, Language, Source, SystemStatus } from './api';
+import EvidenceList, { sourceHref } from './EvidenceList';
+import FieldBrief from './FieldBrief';
 
-type View = 'assistant' | 'library' | 'system';
+type View = 'assistant' | 'brief' | 'library' | 'system';
 const questionLimit = 480;
 type ChatTurn = { id: number; question: string; language: Language; result?: ChatResult; error?: string };
 type SpeechSession = {
@@ -29,6 +31,7 @@ type SpeechWindow = Window & {
 
 const nav = [
   { value: 'assistant', label: 'Field assistant', kannada: 'ಕೃಷಿ ಸಹಾಯಕ', icon: Sprout },
+  { value: 'brief', label: 'Field Brief', kannada: 'ಹೊಲದ ಪರಿಶೀಲನಾ ಪಟ್ಟಿ', icon: ClipboardCheck },
   { value: 'library', label: 'Source library', kannada: 'ಮೂಲಗಳ ಗ್ರಂಥಾಲಯ', icon: BookOpen },
   { value: 'system', label: 'System status', kannada: 'ಸಿಸ್ಟಮ್ ಸ್ಥಿತಿ', icon: Activity },
 ] as const;
@@ -49,6 +52,8 @@ const copy = {
     listening: 'Listening…', search: 'Search sources by title or topic', documents: 'reference documents',
     working: 'Searching the reference library…', noSources: 'Sources cited in your answers will appear here.',
     evidence: 'Evidence', browse: 'Browse source library', tools: 'Tools & usage',
+    clarify: 'What would help', addDetails: 'Add details to your question', declined: 'Question declined',
+    insufficient: 'Insufficient evidence', reference: 'Reference excerpt', unavailable: 'Answer model unavailable',
   },
   kn: {
     newSession: 'ಹೊಸ ಸಂಭಾಷಣೆ', heroEyebrow: 'ಕರ್ನಾಟಕ', heroTitle: 'ಸ್ಥಳೀಯ ಜ್ಞಾನ.\nಉತ್ತಮ ಕೃಷಿ ನಿರ್ಧಾರಗಳು.',
@@ -58,6 +63,8 @@ const copy = {
     listening: 'ಆಲಿಸುತ್ತಿದೆ…', search: 'ಶೀರ್ಷಿಕೆ ಅಥವಾ ವಿಷಯದ ಮೂಲಕ ಹುಡುಕಿ', documents: 'ಉಲ್ಲೇಖ ದಾಖಲೆಗಳು',
     working: 'ಉಲ್ಲೇಖಗಳ ಗ್ರಂಥಾಲಯದಲ್ಲಿ ಹುಡುಕುತ್ತಿದೆ…', noSources: 'ಉತ್ತರಗಳಲ್ಲಿ ಬಳಸಿದ ಮೂಲಗಳು ಇಲ್ಲಿ ಕಾಣುತ್ತವೆ.',
     evidence: 'ಉಲ್ಲೇಖಗಳು', browse: 'ಮೂಲಗಳ ಗ್ರಂಥಾಲಯ ನೋಡಿ', tools: 'ಸಾಧನಗಳು ಮತ್ತು ಬಳಕೆ',
+    clarify: 'ಬೇಕಾದ ಮಾಹಿತಿ', addDetails: 'ಪ್ರಶ್ನೆಗೆ ವಿವರಗಳನ್ನು ಸೇರಿಸಿ', declined: 'ಪ್ರಶ್ನೆಯನ್ನು ತಿರಸ್ಕರಿಸಲಾಗಿದೆ',
+    insufficient: 'ಸಾಕಷ್ಟು ಆಧಾರವಿಲ್ಲ', reference: 'ಮೂಲದ ಆಯ್ದ ಭಾಗ', unavailable: 'ಉತ್ತರ ಮಾದರಿ ಲಭ್ಯವಿಲ್ಲ',
   },
 };
 
@@ -65,19 +72,12 @@ const languageName = { en: 'English', kn: 'ಕನ್ನಡ' };
 
 function currentView(): View {
   const hash = window.location.hash.slice(1);
-  return hash === 'library' || hash === 'system' ? hash : 'assistant';
+  return hash === 'brief' || hash === 'library' || hash === 'system' ? hash : 'assistant';
 }
 
 function initialLanguage(): Language {
   try { return localStorage.getItem('nela-language') === 'kn' ? 'kn' : 'en'; }
   catch { return 'en'; }
-}
-
-function sourceHref(url: string): string | undefined {
-  try {
-    const link = new URL(url);
-    if (link.protocol === 'http:' || link.protocol === 'https:') return link.href;
-  } catch { /* The title and excerpt still identify a source without an external URL. */ }
 }
 
 function statusLabel(status: SystemStatus | null, error: boolean) {
@@ -87,7 +87,7 @@ function statusLabel(status: SystemStatus | null, error: boolean) {
   return status.documents > 0 ? 'Source search available' : 'System warming up';
 }
 
-function SourceCard({ source, index }: { source: Source; index?: number }) {
+function SourceCard({ source, index, showExcerpt = true }: { source: Source; index?: number; showExcerpt?: boolean }) {
   const href = sourceHref(source.url);
   return (
     <article className="source-card">
@@ -95,7 +95,7 @@ function SourceCard({ source, index }: { source: Source; index?: number }) {
       <div className="source-copy">
         <h3>{href ? <a href={href} target="_blank" rel="noreferrer">{source.title}<ArrowUpRight size={14} aria-hidden="true" /></a> : source.title}</h3>
         <p>{languageName[source.language]}{source.page ? ` · Page ${source.page}` : ''}</p>
-        {source.excerpt && <details><summary>Read excerpt</summary><p>{source.excerpt}</p></details>}
+        {showExcerpt && source.excerpt && <details><summary>Read excerpt</summary><p>{source.excerpt}</p></details>}
       </div>
     </article>
   );
@@ -108,6 +108,27 @@ function ResponseBody({ answer }: { answer: string }) {
       part.startsWith('**') && part.endsWith('**') ? <strong key={partIndex}>{part.slice(2, -2)}</strong> : part
     ))}</p>
   ))}</div>;
+}
+
+function Answer({ result, onClarify }: { result: ChatResult; onClarify: () => void }) {
+  const strings = copy[result.language];
+  const evidence = result.evidence ?? [];
+  const status = {
+    answered: result.answer_mode === 'extractive' ? strings.reference : '',
+    insufficient_evidence: strings.insufficient,
+    rejected: strings.declined,
+    model_unavailable: strings.unavailable,
+  }[result.status];
+  const abstained = result.status === 'insufficient_evidence' || result.status === 'rejected';
+
+  return <>
+    {status && <span className={`answer-status ${abstained ? 'answer-abstained' : ''}`}><CircleAlert size={14} aria-hidden="true" />{status}</span>}
+    {evidence.length > 0 ? <EvidenceList items={evidence} sources={result.citations} language={result.language} /> : <>
+      <ResponseBody answer={result.answer} />
+      {result.citations.length > 0 && <details className="answer-citations"><summary>{result.citations.length} {result.citations.length === 1 ? 'source' : 'sources'}</summary><div>{result.citations.map((source, index) => <SourceCard key={`${source.id}-${index}`} source={source} index={index} />)}</div></details>}
+    </>}
+    {result.clarification && <div className="answer-clarification"><strong>{strings.clarify}</strong><p>{result.clarification}</p><button className="text-button" type="button" onClick={onClarify}>{strings.addDetails}<ArrowRight size={14} /></button></div>}
+  </>;
 }
 
 function App() {
@@ -131,6 +152,7 @@ function App() {
   const statusRequest = useRef<AbortController | null>(null);
   const nextId = useRef(1);
   const input = useRef<HTMLTextAreaElement>(null);
+  const mainContent = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const latestMessage = useRef<HTMLDivElement>(null);
   const strings = copy[language];
@@ -208,6 +230,16 @@ function App() {
     setView(nextView);
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'instant' });
+    if (menuOpen) mainContent.current?.focus({ preventScroll: true });
+  }
+
+  function clarify(previousQuestion: string) {
+    setQuestion((draft) => draft || `${previousQuestion.slice(0, questionLimit - 1)} `);
+    window.requestAnimationFrame(() => {
+      const field = input.current;
+      field?.focus();
+      if (field) field.setSelectionRange(field.value.length, field.value.length);
+    });
   }
 
   function clearSession() {
@@ -308,7 +340,7 @@ function App() {
 
   return (
     <div className="app-layout">
-      <a className="skip-link" href="#main-content">Skip to main content</a>
+      <a className="skip-link" href="#main-content" onClick={(event) => { event.preventDefault(); mainContent.current?.focus(); }}>Skip to main content</a>
       {menuOpen && <button type="button" className="mobile-scrim" onClick={() => setMenuOpen(false)} aria-label="Close navigation" />}
       <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`} aria-label="Workspace navigation">
         <button type="button" className="brand" onClick={() => go('assistant')} aria-label="Nela Atlas home">
@@ -347,7 +379,7 @@ function App() {
             <button type="button" lang="kn" aria-pressed={language === 'kn'} onClick={() => changeLanguage('kn')}>ಕನ್ನಡ</button>
           </div>
         </header>
-        <main className="page" id="main-content">
+        <main className="page" id="main-content" ref={mainContent} tabIndex={-1}>
           {view === 'assistant' && <>
             {!turns.length && <section className="hero" aria-labelledby="hero-title">
               <div className="hero-inner">
@@ -368,11 +400,7 @@ function App() {
                       <span className="answer-icon"><Sprout size={19} /></span>
                       <div className="answer-content" lang={turn.result?.language ?? turn.language}>
                         <span className="answer-speaker">Nela Atlas</span>
-                        {turn.result && <>
-                          {(turn.result.status !== 'answered' || turn.result.answer_mode === 'extractive') && <span className="answer-status"><CircleAlert size={14} />{turn.result.status === 'model_unavailable' || turn.result.answer_mode === 'extractive' ? 'Reference excerpt' : turn.result.status === 'rejected' ? 'Question declined' : 'Limited evidence'}</span>}
-                          <ResponseBody answer={turn.result.answer} />
-                          {turn.result.citations.length > 0 && <details className="answer-citations"><summary>{turn.result.citations.length} {turn.result.citations.length === 1 ? 'source' : 'sources'}</summary><div>{turn.result.citations.map((source, index) => <SourceCard key={`${source.id}-${index}`} source={source} index={index} />)}</div></details>}
-                        </>}
+                        {turn.result && <Answer result={turn.result} onClarify={() => clarify(turn.question)} />}
                         {turn.id === pending && <p className="working"><LoaderCircle size={16} className="spinner" />{strings.working}</p>}
                         {turn.error && <p className="turn-error"><CircleAlert size={16} />{turn.error} <button type="button" disabled={pending !== null} onClick={() => void submit(turn.question, turn)}>Retry</button></p>}
                       </div>
@@ -399,7 +427,7 @@ function App() {
               </section>
               <aside className="context-panel" aria-label="Evidence and tools">
                 <div className="context-heading"><span className="context-icon"><BookOpen size={17} /></span><h2>{strings.evidence}</h2></div>
-                {citations.length ? <div className="context-sources">{citations.map((source, index) => <SourceCard key={`${source.id}-${index}`} source={source} index={index} />)}</div> : <p className="context-description">{strings.noSources}</p>}
+                {citations.length ? <div className="context-sources">{citations.map((source, index) => <SourceCard key={`${source.id}-${index}`} source={source} index={index} showExcerpt={!lastResult?.evidence?.length} />)}</div> : <p className="context-description">{strings.noSources}</p>}
                 <button type="button" className="text-button" onClick={() => go('library')}>{strings.browse} <ArrowRight size={15} /></button>
                 <div className="context-divider" />
                 <div className="context-heading"><span className="context-icon"><Activity size={17} /></span><h2>{strings.tools}</h2></div>
@@ -410,6 +438,7 @@ function App() {
               </aside>
             </div>
           </>}
+          <div hidden={view !== 'brief'}><FieldBrief language={language} weatherAvailable={system?.weather_available} /></div>
           {view === 'library' && <section className="utility-page" aria-labelledby="library-title">
             <div className="utility-heading"><span className="assistant-icon"><BookOpen size={24} /></span><div><h1 id="library-title">{language === 'kn' ? 'ಮೂಲಗಳ ಗ್ರಂಥಾಲಯ' : 'Source library'}</h1><p>Explore the reference material available to the field assistant.</p></div></div>
             <div className="library-controls">

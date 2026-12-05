@@ -7,8 +7,8 @@ from unittest.mock import patch
 import httpx
 from fastapi.testclient import TestClient
 
-from .engine import Ollama, Settings
-from .main import create_app, read_answer
+from .engine import Ollama, Settings, load_sources
+from .main import create_app, read_claim_ids
 
 
 class FakeOllama(Ollama):
@@ -22,9 +22,9 @@ class FakeOllama(Ollama):
     def _vector(text):
         return [1.0, 0.0] if "soil health" in text.lower() else [0.0, 1.0]
 
-    def generate(self, question, language, candidates):
+    def select_claims(self, question, candidates):
         return {
-            "message": {"content": json.dumps({"answer": candidates[0].text, "citations": [candidates[0].id]})},
+            "message": {"content": json.dumps({"claims": [candidates[0][0]]})},
             "prompt_eval_count": 40,
             "eval_count": 12,
         }
@@ -40,6 +40,7 @@ class FakeOllama(Ollama):
 class AtlasTest(unittest.TestCase):
     def setUp(self):
         settings = Settings(vector_path=":memory:")
+        self.sources = {source.id: source for source in load_sources(settings.knowledge_path)}
         self.ollama = FakeOllama(settings)
         self.client = self.enterContext(TestClient(create_app(settings, self.ollama)))
 
@@ -54,6 +55,11 @@ class AtlasTest(unittest.TestCase):
         self.assertEqual(result["answer_mode"], "generated")
         self.assertEqual(result["citations"][0]["id"], "soil-health-en")
         self.assertEqual(result["usage"]["input_tokens"], 40)
+        self.assertEqual(result["answer"], "\n\n".join(claim["text"] for claim in result["evidence"]))
+        for claim in result["evidence"]:
+            source = self.sources[claim["source_id"]]
+            self.assertIn(claim["text"], source.text)
+            self.assertEqual(claim["url"], source.url)
         self.assertTrue(self.client.get("/api/status").json()["index_ready"])
 
     def test_unrelated_or_unsafe_question(self):
@@ -89,26 +95,75 @@ class AtlasTest(unittest.TestCase):
             self.assertEqual(result["citations"][0]["id"], "imd-weather-en")
             fetched.assert_called_once()
 
-    def test_missing_model_abstains_without_token_claims(self):
+    def test_missing_model_returns_labeled_source_excerpt(self):
         with patch.object(self.ollama, "status", return_value=set()):
             result = self.ask("What does a Soil Health Card report?")
-        self.assertEqual(result["status"], "model_unavailable")
+        self.assertEqual(result["status"], "answered")
+        self.assertEqual(result["answer_mode"], "extractive")
         self.assertEqual(result["citations"][0]["id"], "soil-health-en")
         self.assertIsNone(result["usage"]["input_tokens"])
 
     def test_model_timeout_returns_labeled_source_excerpt(self):
-        with patch.object(self.ollama, "generate", side_effect=httpx.ReadTimeout("local model timeout")):
+        with patch.object(self.ollama, "select_claims", side_effect=httpx.ReadTimeout("local model timeout")):
             result = self.ask("What does a Soil Health Card report?")
         self.assertEqual(result["status"], "answered")
         self.assertEqual(result["answer_mode"], "extractive")
         self.assertIsNone(result["provider"])
         self.assertIsNone(result["usage"]["output_tokens"])
 
-    def test_truncated_tail_is_removed_from_a_complete_sentence(self):
-        generation = {"message": {"content": json.dumps({
-            "answer": "Check the depth with a field water tube. Water stress is a",
-            "citations": ["paddy-water-en"],
-        })}}
-        answer, citations = read_answer(generation)
-        self.assertEqual(answer, "Check the depth with a field water tube.")
-        self.assertEqual(citations, {"paddy-water-en"})
+    def test_model_text_and_invented_ids_cannot_become_evidence(self):
+        question = "What does a Soil Health Card report?"
+        payloads = (
+            {"answer": "It guarantees a 50 percent yield increase.", "claims": ["1"]},
+            {"claims": ["1", "invented-id"]},
+            {"claims": ["1", "1"]},
+        )
+        for payload in payloads:
+            with self.subTest(payload=payload):
+                generation = {"message": {"content": json.dumps(payload)}}
+                with patch.object(self.ollama, "select_claims", return_value=generation):
+                    result = self.ask(question)
+                self.assertEqual(result["answer_mode"], "extractive")
+                self.assertIn(result["answer"], self.sources["soil-health-en"].text)
+                self.assertNotIn("guarantees", result["answer"])
+                self.assertNotIn("invented-id", str(result["evidence"]))
+        self.assertIsNone(read_claim_ids({"message": {"content": "{\"claims\":[\"1\""}}))
+
+    def test_unsupported_context_never_reaches_model(self):
+        questions = (
+            "How many days should I let irrigated paddy dry entirely during flowering?",
+            "Does the Soil Health Card report fertilizer prices and todays soil moisture?",
+            "Can alternate wetting and drying cure paddy leaf yellowing?",
+            "Should I irrigate ragi every Monday during flowering in Mysuru?",
+            "Soil Health Card Soil Health Card Soil Health Card: does it report fertilizer prices?",
+            "Why does the AWD guide keep irrigated paddy shallowly flooded between irrigations?",
+            "Why can't drip irrigation deliver water near the root zone?",
+            "What soil does paddy grow best in according to the ragi manual?",
+        )
+        with patch.object(self.ollama, "select_claims") as selection:
+            for question in questions:
+                with self.subTest(question=question):
+                    result = self.ask(question)
+                    self.assertEqual(result["status"], "insufficient_evidence")
+                    self.assertEqual(result["evidence"], [])
+                    self.assertEqual(result["citations"], [])
+                    self.assertTrue(result["clarification"])
+            selection.assert_not_called()
+
+    def test_common_reference_rephrasings_have_exact_claims(self):
+        result = self.ask("What does EC stand for on the Soil Health Card?")
+        self.assertEqual(result["status"], "answered")
+        self.assertIn("electrical conductivity (EC)", result["answer"])
+        result = self.ask("What soil does ragi grow best in?")
+        self.assertEqual(result["status"], "answered")
+        self.assertIn("well-drained loamy red and lateritic soils", result["answer"])
+
+    def test_empty_selection_retains_exact_reference_but_abstains_on_qualifier(self):
+        response = {"message": {"content": '{"claims": []}'}}
+        with patch.object(self.ollama, "select_claims", return_value=response):
+            exact = self.ask("ಹನಿ ನೀರಾವರಿಯಲ್ಲಿ ಫಿಲ್ಟರ್ ಯಾಕೆ ಬೇಕು?")
+            contextual = self.ask("What does the AWD guide say about shallow flooding around flowering in irrigated paddy?")
+        self.assertEqual(exact["answer_mode"], "extractive")
+        self.assertEqual(exact["evidence"][0]["source_id"], "drip-irrigation-kn")
+        self.assertEqual(contextual["status"], "insufficient_evidence")
+        self.assertEqual(contextual["evidence"], [])

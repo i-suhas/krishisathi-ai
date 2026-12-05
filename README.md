@@ -1,6 +1,6 @@
 # Nela Atlas
 
-Nela Atlas is a voice-first field assistant for Karnataka growers. Ask in English or Kannada about soil, water, and crops. The assistant looks up references, shows its evidence, and can use a live weather lookup or calculate irrigation volume.
+Nela Atlas is a voice-first field assistant for Karnataka growers. Ask in English or Kannada about soil, water, and crops. Each reference answer shows the exact library notes behind it. Build a **Field Brief** to carry a checkable list of cited field observations into the field.
 
 The app runs with pretrained **Qwen3 0.6B** and multilingual **EmbeddingGemma** via Ollama, **Qdrant** for local vector storage, **FastAPI**, and a **React + TypeScript** interface. One web origin serves the workspace and its API. Ollama and Qdrant storage stay on the server. The default chat model fits a small CPU host. Set `ATLAS_CHAT_MODEL` to an installed larger model if your host can support it.
 
@@ -29,22 +29,26 @@ For web development, run Vite with `npm --prefix web run dev` and start the API 
 
 ```text
 Question or reviewed voice transcript
-  → input and language checks
-  → multilingual embeddings → local Qdrant → ranked field-guide passages
-  → read-only weather or irrigation calculator, when relevant
-  → token-limited evidence and Qwen3 synthesis
-  → answer, validated source IDs, tool results and token usage
+  → validate request scope and language
+  → run an explicit weather lookup or unit calculation when requested
+  → multilingual embeddings → local Qdrant → ranked reference notes
+  → require matching evidence for the substance of the question
+  → let Qwen3 select evidence IDs from the candidates
+  → render exact reviewed sentences and a source link for each claim
 ```
 
-The corpus is a curated starter set. See the source library to inspect its scope and follow the original sources. The assistant returns an insufficient-evidence status for out-of-scope questions and labels source excerpts when synthesis is unavailable. Validated intents can invoke a single Ollama function call. The app checks the proposed arguments before calling the weather or calculator tool.
+The corpus contains reviewed summaries of agricultural guides. The assistant abstains when those notes leave part of the question unsupported, and offers a follow-up where useful. For example, a Soil Health Card reference supports which soil properties a card reports. A question about fertilizer prices needs a different source. Field-specific treatment or irrigation schedules need local measurements and advice.
 
-The weather tool returns current conditions for Bengaluru, Mysuru, Mandya, Dharwad and Shivamogga. The irrigation calculator converts water depth and area to litres. Crop watering decisions still depend on the field and current conditions.
+Field Briefs cover paddy water, ragi soil, drip systems, soil testing and compost. The checklist comes directly from the library and can be copied with its references. An optional weather estimate for one supported city displays separately from the agricultural evidence, with its own source and timestamp.
+
+The weather tool returns a current estimate for Bengaluru, Mysuru, Mandya, Dharwad or Shivamogga. The irrigation calculator converts a given water depth and area to litres when asked. The app validates tool arguments before execution.
 
 | API | Purpose |
 | --- | --- |
 | `GET /api/status` | Runtime health, model availability, and corpus size |
 | `GET /api/sources` | Field-guide metadata |
 | `POST /api/chat` | `question` and optional `language` (`en`, `kn`, or `auto`) |
+| `POST /api/field-brief` | `topic`, optional `city`, and `language` (`en` or `kn`) |
 
 ## Configuration
 
@@ -64,14 +68,14 @@ Keep the Ollama port private when hosting this app. Run one API worker per local
 
 ## Evaluate
 
-Run the checked-in cases against the running app. The runner reports answer status, expected source IDs, tool behaviour and observed latency. Model text varies by model version. Review source support and Kannada quality alongside the automated results.
+Run the checked-in cases against the running app. The runner checks exact claim text and attribution, expected abstentions, Kannada output, tool behaviour and observed latency. The small benchmark measures these cases against the bundled library.
 
 ```sh
 .venv/bin/python scripts/evaluate_atlas.py --base-url http://127.0.0.1:3000
 ```
 
-Run the deterministic backend checks with `python -m unittest nela_atlas.test_atlas`. The GitHub Actions workflow runs these checks, the frontend build, and Compose configuration validation.
+Add `--include-live` to check the external weather tool. A live CPU run passed all 39 cases with this flag, including four questions that previously returned unsupported answers, 12 reference questions, and two Field Briefs. The suite matched all 14 expected source attributions across the reference and brief cases.
 
-The checked-in smoke suite passed 11 of 11 cases on the CPU preview with Qwen3 0.6B and EmbeddingGemma. All seven reference questions returned an expected source. Five used a generated answer and two displayed a grounded source excerpt after a model response. The arithmetic check triggered a native Ollama tool call. Warm-run HTTP latency across these 11 cases was 3.11 seconds at p50 and 14.34 seconds at p95.
+Run the deterministic backend checks with `python -m unittest nela_atlas.test_atlas nela_atlas.test_field_brief`. The GitHub Actions workflow runs these checks, the frontend build, and Compose configuration validation.
 
 The original Streamlit project is documented in [README.legacy.md](README.legacy.md).
