@@ -2,6 +2,7 @@ import { ArrowUpRight, Check, FileText } from 'lucide-react';
 import type { Evidence, Language, Source } from './api';
 
 export function sourceHref(url: string): string | undefined {
+  if (url === '/#library') return url;
   try {
     const link = new URL(url);
     if (link.protocol === 'http:' || link.protocol === 'https:') return link.href;
@@ -27,6 +28,7 @@ export default function EvidenceList({ items, sources, language, onCheck, checke
   return <ol className="evidence-list">
     {items.map((item, index) => {
       const href = sourceHref(item.url);
+      const local = href === '/#library';
       const source = sources.find((candidate) => candidate.id === item.source_id);
       const isChecked = checked?.has(item.id) ?? false;
       const excerpt = source?.excerpt?.trim();
@@ -40,7 +42,7 @@ export default function EvidenceList({ items, sources, language, onCheck, checke
           <details className="evidence-detail">
             <summary><FileText size={13} aria-hidden="true" />{evidenceLabel}</summary>
             <div className="evidence-reference">
-              {href ? <a href={href} target="_blank" rel="noreferrer">{sourceLabel(item, language)}<ArrowUpRight size={13} aria-hidden="true" /></a> : <strong>{sourceLabel(item, language)}</strong>}
+              {href ? <a href={href} target={local ? undefined : '_blank'} rel={local ? undefined : 'noreferrer'}>{sourceLabel(item, language)}<ArrowUpRight size={13} aria-hidden="true" /></a> : <strong>{sourceLabel(item, language)}</strong>}
               {showExcerpt && <p lang={source?.language ?? item.language}>{excerpt}</p>}
             </div>
           </details>

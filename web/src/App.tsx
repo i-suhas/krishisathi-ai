@@ -5,15 +5,16 @@ import {
   Check, ChevronRight, CircleAlert, ClipboardCheck, CloudSun, Droplet, FileText, Globe2, Leaf, LoaderCircle, Menu, Mic,
   Plus, RefreshCw, Search, Sprout, Square, TrendingUp, X,
 } from 'lucide-react';
-import { askQuestion, fetchSources, fetchStatus } from './api';
-import type { ChatResult, Language, Source, SystemStatus } from './api';
+import { askQuestion, AtlasRequestError, fetchSources, fetchStatus } from './api';
+import type { ChatResult, Language, Source, SystemStatus, UploadedResource } from './api';
 import EvidenceList, { sourceHref } from './EvidenceList';
 import FieldBrief from './FieldBrief';
 import MarketPrices from './MarketPrices';
+import ResourceLibrary from './ResourceLibrary';
 
 type View = 'assistant' | 'brief' | 'market' | 'library' | 'system';
 const questionLimit = 480;
-type ChatTurn = { id: number; question: string; language: Language; result?: ChatResult; error?: string };
+type ChatTurn = { id: number; question: string; language: Language; documentId?: string; result?: ChatResult; error?: string; resourceMissing?: boolean };
 type SpeechSession = {
   lang: string;
   interimResults: boolean;
@@ -57,6 +58,8 @@ const copy = {
     clarify: 'What would help', addDetails: 'Add details to your question', declined: 'Question declined',
     insufficient: 'Insufficient evidence', reference: 'Reference excerpt', unavailable: 'Answer model unavailable',
     prices: 'Check market prices',
+    documentScope: 'Searching only', clearDocument: 'Clear document focus', askDocument: 'Ask about this file…', missingDocument: 'This resource is unavailable. Choose another file or ask across the library.',
+    libraryIntro: 'Browse agricultural references and add your own files.', builtIn: 'Built-in references',
   },
   kn: {
     newSession: 'ಹೊಸ ಸಂಭಾಷಣೆ', heroEyebrow: 'ಕರ್ನಾಟಕ', heroTitle: 'ಸ್ಥಳೀಯ ಜ್ಞಾನ.\nಉತ್ತಮ ಕೃಷಿ ನಿರ್ಧಾರಗಳು.',
@@ -69,6 +72,8 @@ const copy = {
     clarify: 'ಬೇಕಾದ ಮಾಹಿತಿ', addDetails: 'ಪ್ರಶ್ನೆಗೆ ವಿವರಗಳನ್ನು ಸೇರಿಸಿ', declined: 'ಪ್ರಶ್ನೆಯನ್ನು ತಿರಸ್ಕರಿಸಲಾಗಿದೆ',
     insufficient: 'ಸಾಕಷ್ಟು ಆಧಾರವಿಲ್ಲ', reference: 'ಮೂಲದ ಆಯ್ದ ಭಾಗ', unavailable: 'ಉತ್ತರ ಮಾದರಿ ಲಭ್ಯವಿಲ್ಲ',
     prices: 'ಮಾರುಕಟ್ಟೆ ಬೆಲೆಗಳನ್ನು ನೋಡಿ',
+    documentScope: 'ಈ ಫೈಲ್‌ನಲ್ಲಿ ಮಾತ್ರ ಹುಡುಕಲಾಗುತ್ತದೆ', clearDocument: 'ಫೈಲ್ ಆಯ್ಕೆ ತೆರವುಗೊಳಿಸಿ', askDocument: 'ಈ ಫೈಲ್ ಬಗ್ಗೆ ಕೇಳಿ…', missingDocument: 'ಈ ಸಂಪನ್ಮೂಲ ಲಭ್ಯವಿಲ್ಲ. ಬೇರೊಂದು ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ ಗ್ರಂಥಾಲಯದಲ್ಲಿ ಕೇಳಿ.',
+    libraryIntro: 'ಕೃಷಿ ಉಲ್ಲೇಖಗಳನ್ನು ನೋಡಿ ಮತ್ತು ನಿಮ್ಮ ಫೈಲ್‌ಗಳನ್ನು ಸೇರಿಸಿ.', builtIn: 'ಅಂತರ್ನಿರ್ಮಿತ ಉಲ್ಲೇಖಗಳು',
   },
 };
 
@@ -91,14 +96,15 @@ function statusLabel(status: SystemStatus | null, error: boolean) {
   return status.documents > 0 ? 'Source search available' : 'System warming up';
 }
 
-function SourceCard({ source, index, showExcerpt = true }: { source: Source; index?: number; showExcerpt?: boolean }) {
+function SourceCard({ source, index, showExcerpt = true, language = 'en' }: { source: Source; index?: number; showExcerpt?: boolean; language?: Language }) {
   const href = sourceHref(source.url);
+  const local = href === '/#library';
   return (
     <article className="source-card">
       <div className="source-icon" aria-hidden="true">{typeof index === 'number' ? `${index + 1}`.padStart(2, '0') : <FileText size={16} />}</div>
       <div className="source-copy">
-        <h3>{href ? <a href={href} target="_blank" rel="noreferrer">{source.title}<ArrowUpRight size={14} aria-hidden="true" /></a> : source.title}</h3>
-        <p>{languageName[source.language]}{source.page ? ` · Page ${source.page}` : ''}</p>
+        <h3>{href ? <a href={href} target={local ? undefined : '_blank'} rel={local ? undefined : 'noreferrer'}>{source.title}<ArrowUpRight size={14} aria-hidden="true" /></a> : source.title}</h3>
+        <p>{languageName[source.language]}{source.page ? ` · ${language === 'kn' ? 'ಪುಟ' : 'Page'} ${source.page}` : ''}{source.origin === 'upload' ? (language === 'kn' ? ' · ಸೇರಿಸಿದ ಫೈಲ್' : ' · Uploaded resource') : ''}</p>
         {showExcerpt && source.excerpt && <details><summary>Read excerpt</summary><p>{source.excerpt}</p></details>}
       </div>
     </article>
@@ -129,7 +135,7 @@ function Answer({ result, onClarify }: { result: ChatResult; onClarify: () => vo
     {status && <span className={`answer-status ${abstained ? 'answer-abstained' : ''}`}><CircleAlert size={14} aria-hidden="true" />{status}</span>}
     {evidence.length > 0 ? <EvidenceList items={evidence} sources={result.citations} language={result.language} /> : <>
       <ResponseBody answer={result.answer} />
-      {result.citations.length > 0 && <details className="answer-citations"><summary>{result.citations.length} {result.citations.length === 1 ? 'source' : 'sources'}</summary><div>{result.citations.map((source, index) => <SourceCard key={`${source.id}-${index}`} source={source} index={index} />)}</div></details>}
+      {result.citations.length > 0 && <details className="answer-citations"><summary>{result.citations.length} {result.citations.length === 1 ? 'source' : 'sources'}</summary><div>{result.citations.map((source, index) => <SourceCard key={`${source.id}-${index}`} source={source} index={index} language={result.language} />)}</div></details>}
     </>}
     {result.clarification && <div className="answer-clarification"><strong>{strings.clarify}</strong><p>{result.clarification}</p><button className="text-button" type="button" onClick={onClarify}>{strings.addDetails}<ArrowRight size={14} /></button></div>}
   </>;
@@ -151,6 +157,7 @@ function App() {
   const [sourcesError, setSourcesError] = useState(false);
   const [sourceQuery, setSourceQuery] = useState('');
   const [sourceLanguage, setSourceLanguage] = useState<'all' | Language>('all');
+  const [focusedDocument, setFocusedDocument] = useState<Pick<UploadedResource, 'id' | 'title'> | null>(null);
   const session = useRef<SpeechSession | null>(null);
   const request = useRef<AbortController | null>(null);
   const statusRequest = useRef<AbortController | null>(null);
@@ -254,7 +261,18 @@ function App() {
     setQuestion('');
     setVoiceError('');
     setPending(null);
+    setFocusedDocument(null);
     go('assistant');
+  }
+
+  function focusResource(resource: UploadedResource) {
+    setFocusedDocument({ id: resource.id, title: resource.title });
+    go('assistant');
+    window.requestAnimationFrame(() => input.current?.focus());
+  }
+
+  function clearDeletedFocus(id: string) {
+    setFocusedDocument((previous) => previous?.id === id ? null : previous);
   }
 
   function changeLanguage(nextLanguage: Language) {
@@ -308,18 +326,25 @@ function App() {
     setVoiceError('');
     const id = retry?.id ?? nextId.current++;
     const turnLanguage = retry?.language ?? language;
+    const documentId = retry ? retry.documentId : focusedDocument?.id;
     const controller = new AbortController();
     request.current = controller;
     setPending(id);
     if (!retry) setQuestion('');
-    setTurns((previous) => retry ? previous.map((turn) => turn.id === id ? { ...turn, error: undefined } : turn) : [...previous, { id, question: clean, language: turnLanguage }]);
+    setTurns((previous) => retry ? previous.map((turn) => turn.id === id ? { ...turn, error: undefined } : turn) : [...previous, { id, question: clean, language: turnLanguage, documentId }]);
     try {
-      const result = await askQuestion(clean, turnLanguage, controller.signal);
+      const result = await askQuestion(clean, turnLanguage, controller.signal, documentId);
       setTurns((previous) => previous.map((turn) => turn.id === id ? { ...turn, result } : turn));
-    } catch {
+    } catch (error) {
+      const resourceMissing = Boolean(documentId && error instanceof AtlasRequestError && error.status === 404);
+      if (resourceMissing && documentId) {
+        clearDeletedFocus(documentId);
+        setQuestion((previous) => previous || clean);
+      }
       setTurns((previous) => previous.map((turn) => turn.id === id ? {
         ...turn,
-        error: controller.signal.aborted ? 'Request stopped.' : 'The assistant could not connect. Try sending your question again.',
+        resourceMissing,
+        error: resourceMissing ? copy[turnLanguage].missingDocument : controller.signal.aborted ? 'Request stopped.' : 'The assistant could not connect. Try sending your question again.',
       } : turn));
     } finally {
       if (request.current === controller) {
@@ -406,15 +431,19 @@ function App() {
                         <span className="answer-speaker">Nela Atlas</span>
                         {turn.result && <Answer result={turn.result} onClarify={() => clarify(turn.question)} />}
                         {turn.id === pending && <p className="working"><LoaderCircle size={16} className="spinner" />{strings.working}</p>}
-                        {turn.error && <p className="turn-error"><CircleAlert size={16} />{turn.error} <button type="button" disabled={pending !== null} onClick={() => void submit(turn.question, turn)}>Retry</button></p>}
+                        {turn.error && <p className="turn-error"><CircleAlert size={16} />{turn.error} {!turn.resourceMissing && <button type="button" disabled={pending !== null} onClick={() => void submit(turn.question, turn)}>Retry</button>}</p>}
                       </div>
                     </div>
                   </article>)}
                   <div ref={latestMessage} />
                 </div>}
+                {focusedDocument && <div className="document-focus">
+                  <FileText size={16} aria-hidden="true" /><span>{strings.documentScope} <strong>{focusedDocument.title}</strong></span>
+                  <button type="button" className="text-button" title={strings.clearDocument} aria-label={strings.clearDocument} onClick={() => { setFocusedDocument(null); input.current?.focus(); }}><X size={16} aria-hidden="true" /></button>
+                </div>}
                 <form className={`composer ${listening ? 'composer-listening' : ''}`} onSubmit={handleSubmit}>
                   <label className="sr-only" htmlFor="field-question">{strings.ask}</label>
-                  <textarea ref={input} id="field-question" name="question" spellCheck rows={2} maxLength={questionLimit} value={question} onChange={(event) => setQuestion(event.target.value)} onKeyDown={handleComposerKey} placeholder={listening ? strings.listening : strings.placeholder} />
+                  <textarea ref={input} id="field-question" name="question" spellCheck rows={2} maxLength={questionLimit} value={question} onChange={(event) => setQuestion(event.target.value)} onKeyDown={handleComposerKey} placeholder={listening ? strings.listening : focusedDocument ? strings.askDocument : strings.placeholder} />
                   <div className="composer-actions">
                     <button className={`voice-button ${listening ? 'voice-active' : ''}`} type="button" onClick={toggleVoice} aria-pressed={listening} aria-label={listening ? strings.stopVoice : strings.voice} title={listening ? strings.stopVoice : strings.voice}>
                       {listening ? <Square size={15} fill="currentColor" /> : <Mic size={17} />}<span>{listening ? strings.listening : language === 'kn' ? 'ಧ್ವನಿ' : 'Voice'}</span>
@@ -424,14 +453,14 @@ function App() {
                   </div>
                 </form>
                 {voiceError && <p className="voice-error" role="status"><CircleAlert size={15} />{voiceError}</p>}
-                {!turns.length && <div className="suggestions">
+                {!turns.length && !focusedDocument && <div className="suggestions">
                   <header><p>{strings.suggestions}</p><button type="button" className="text-button" onClick={() => go('market')}>{strings.prices}<ArrowRight size={14} /></button></header>
                   <div>{suggestions.filter((prompt) => !prompt.requiresWeather || system?.weather_available !== false).map(({ icon: Icon, label, knLabel, question: english, kn }) => <button key={label} type="button" onClick={() => void submit(language === 'kn' ? kn : english)}><Icon size={16} /><span>{language === 'kn' ? knLabel : label}</span><ArrowUpRight size={13} /></button>)}</div>
                 </div>}
               </section>
               <aside className="context-panel" aria-label="Evidence and tools">
                 <div className="context-heading"><span className="context-icon"><BookOpen size={17} /></span><h2>{strings.evidence}</h2></div>
-                {citations.length ? <div className="context-sources">{citations.map((source, index) => <SourceCard key={`${source.id}-${index}`} source={source} index={index} showExcerpt={!lastResult?.evidence?.length} />)}</div> : <p className="context-description">{strings.noSources}</p>}
+                {citations.length ? <div className="context-sources">{citations.map((source, index) => <SourceCard key={`${source.id}-${index}`} source={source} index={index} showExcerpt={!lastResult?.evidence?.length} language={language} />)}</div> : <p className="context-description">{strings.noSources}</p>}
                 <button type="button" className="text-button" onClick={() => go('library')}>{strings.browse} <ArrowRight size={15} /></button>
                 <div className="context-divider" />
                 <div className="context-heading"><span className="context-icon"><Activity size={17} /></span><h2>{strings.tools}</h2></div>
@@ -445,14 +474,16 @@ function App() {
           <div hidden={view !== 'brief'}><FieldBrief language={language} weatherAvailable={system?.weather_available} /></div>
           <div hidden={view !== 'market'}><MarketPrices language={language} active={view === 'market'} /></div>
           {view === 'library' && <section className="utility-page" aria-labelledby="library-title">
-            <div className="utility-heading"><span className="assistant-icon"><BookOpen size={24} /></span><div><h1 id="library-title">{language === 'kn' ? 'ಮೂಲಗಳ ಗ್ರಂಥಾಲಯ' : 'Source library'}</h1><p>Explore the reference material available to the field assistant.</p></div></div>
+            <div className="utility-heading"><span className="assistant-icon"><BookOpen size={24} /></span><div><h1 id="library-title">{language === 'kn' ? 'ಮೂಲಗಳ ಗ್ರಂಥಾಲಯ' : 'Source library'}</h1><p>{strings.libraryIntro}</p></div></div>
+            <ResourceLibrary language={language} onAsk={focusResource} onDelete={clearDeletedFocus} />
+            <h2 className="library-reference-title">{strings.builtIn}</h2>
             <div className="library-controls">
               <label className="search-field"><Search size={18} /><span className="sr-only">{strings.search}</span><input value={sourceQuery} onChange={(event) => setSourceQuery(event.target.value)} placeholder={strings.search} /></label>
               <div className="source-switch" role="group" aria-label="Filter source language">{(['all', 'en', 'kn'] as const).map((value) => <button key={value} type="button" aria-pressed={value === sourceLanguage} onClick={() => setSourceLanguage(value)}>{value === 'all' ? 'All languages' : languageName[value]}</button>)}</div>
             </div>
             {sourcesError ? <p className="utility-empty" role="status"><CircleAlert size={20} />The source library is unavailable. Return here once the API is ready.</p> : sources === null ? <p role="status" className="utility-empty"><LoaderCircle size={20} className="spinner" />Loading the source library…</p> : <>
               <p className="results-count">{filteredSources.length} {language === 'en' && filteredSources.length === 1 ? 'reference document' : strings.documents}</p>
-              {filteredSources.length ? <div className="library-grid">{filteredSources.map((source) => <SourceCard key={source.id} source={source} />)}</div> : <p className="utility-empty">No sources match your filters.</p>}
+              {filteredSources.length ? <div className="library-grid">{filteredSources.map((source) => <SourceCard key={source.id} source={source} language={language} />)}</div> : <p className="utility-empty">No sources match your filters.</p>}
             </>}
           </section>}
           {view === 'system' && <section className="utility-page" aria-labelledby="system-title">

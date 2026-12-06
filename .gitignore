@@ -5,6 +5,7 @@
 .venv-atlas/
 web/node_modules/
 data/atlas-qdrant/
+data/atlas-uploads.sqlite3*
 venv/
 env/
 

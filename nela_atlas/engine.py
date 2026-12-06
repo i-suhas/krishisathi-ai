@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 from threading import Lock, RLock
 from time import monotonic
+from typing import Literal
 from uuid import NAMESPACE_URL, uuid5
 
 import httpx
@@ -50,12 +51,17 @@ class Source:
     text: str
     keywords: tuple[str, ...] = ()
     page: int | str | None = None
+    origin: Literal["curated", "upload"] = "curated"
+    document_id: str | None = None
 
     def citation(self) -> dict:
-        return {
+        citation = {
             "id": self.id, "title": self.title, "url": self.url,
             "language": self.language, "excerpt": self.text[:240], "page": self.page,
         }
+        if self.origin == "upload":
+            citation.update(origin=self.origin, document_id=self.document_id)
+        return citation
 
 
 def load_sources(path: Path) -> tuple[Source, ...]:

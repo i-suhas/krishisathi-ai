@@ -38,6 +38,7 @@ services:
       ATLAS_CHAT_MODEL: ${ATLAS_CHAT_MODEL:-qwen3:0.6b}
       ATLAS_EMBED_MODEL: ${ATLAS_EMBED_MODEL:-embeddinggemma:latest}
       ATLAS_VECTOR_PATH: /data/qdrant
+      ATLAS_UPLOAD_DB: /data/uploads/library.sqlite3
       ATLAS_CONTEXT_WINDOW: ${ATLAS_CONTEXT_WINDOW:-3072}
       ATLAS_MAX_OUTPUT_TOKENS: ${ATLAS_MAX_OUTPUT_TOKENS:-128}
       ATLAS_OLLAMA_THREADS: ${ATLAS_OLLAMA_THREADS:-2}
@@ -45,7 +46,9 @@ services:
       ATLAS_ENABLE_WEATHER: ${ATLAS_ENABLE_WEATHER:-true}
     volumes:
       - vectors:/data/qdrant
+      - uploads:/data/uploads
 
 volumes:
   models:
   vectors:
+  uploads:

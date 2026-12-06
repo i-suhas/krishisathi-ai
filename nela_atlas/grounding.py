@@ -81,11 +81,9 @@ class Claim:
     source: Source
 
     def evidence(self) -> dict:
-        return {
-            "id": self.id, "text": self.text, "source_id": self.source.id,
-            "title": self.source.title, "url": self.source.url,
-            "language": self.source.language, "page": self.source.page,
-        }
+        metadata = self.source.citation()
+        metadata.pop("excerpt")
+        return {**metadata, "id": self.id, "text": self.text, "source_id": self.source.id}
 
     def citation(self) -> dict:
         return {**self.source.citation(), "excerpt": self.text}

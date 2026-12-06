@@ -1,6 +1,7 @@
 """FastAPI entry point for the Nela Atlas assistant and web app."""
 
 from contextlib import asynccontextmanager
+from itertools import islice
 import json
 import logging
 import os
@@ -10,22 +11,29 @@ from time import monotonic
 from typing import Literal
 
 import httpx
-from fastapi import FastAPI
+from fastapi import FastAPI, Header, HTTPException, Response
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import AliasChoices, BaseModel, Field
 
+from .document_rag import clean_document_question, document_proof, safe_uploaded_source, UPLOAD_REFERENCE
 from .engine import EvidenceIndex, INJECTION, Ollama, Settings, answer_language, load_sources, model_present
 from .field_brief import field_brief_router
-from .grounding import build_proof, scope_issue
+from .grounding import Proof, build_proof, scope_issue, source_claims
 from .market import MarketService, market_router
 from .market_chat import market_answer, parse_market_question
 from .tools import calculator_request, fetch_weather, requested_weather, weather_citation, weather_scope_issue
+from .uploads import UploadStore, make_upload_router
 
 
 LOGGER = logging.getLogger(__name__)
 DOSAGE = re.compile(r"\b(?:dose|dosage|mixing ratio|how (?:much|many))\b|ಪ್ರಮಾಣ|ಡೋಸ್|ಎಷ್ಟು", re.I)
 CHEMICAL = re.compile(r"\b(?:pesticide|herbicide|fungicide|insecticide|chlorpyrifos|glyphosate|chemical)\b|ಕೀಟನಾಶಕ|ರಾಸಾಯನಿಕ", re.I)
+DOCUMENT_OVERVIEW = re.compile(
+    r"(?:please\s+)?(?:summari[sz]e|give\s+(?:me\s+)?(?:a\s+)?summary\s+of)\s+"
+    r"(?:(?:this|the|my|uploaded|selected)\s+)*(?:document|pdf|file)[.!?]*"
+    r"|(?:ಈ|ನನ್ನ)\s+(?:ದಾಖಲೆಯ|ಕಡತದ|ಪಿಡಿಎಫ್‌ನ)\s+ಸಾರಾಂಶ(?:\s+ನೀಡಿ)?[.!?]*", re.I,
+)
 TEXT = {
     "en": {
         "insufficient_evidence": "The library doesn’t establish that claim or cover the question as asked.",
@@ -45,6 +53,8 @@ TEXT = {
         "market_unavailable": "AGMARKNET prices are temporarily unavailable. Check Market Prices again shortly.",
         "market_empty": "AGMARKNET has no verified recent price for that crop and location. Try another district in Market Prices.",
         "market_checked": "Dated wholesale reports from AGMARKNET.",
+        "upload_missing": "Choose an uploaded document from Source Library, or add a new resource there.",
+        "upload_no_evidence": "Your selected documents don’t provide enough evidence for that question. Try a section heading or a more specific term from the file.",
     },
     "kn": {
         "insufficient_evidence": "ಈ ಪ್ರಶ್ನೆಗೆ ಅಥವಾ ಹೇಳಿಕೆಗೆ ಗ್ರಂಥಾಲಯದಲ್ಲಿ ಸಾಕಷ್ಟು ಆಧಾರ ಸಿಗಲಿಲ್ಲ.",
@@ -64,6 +74,8 @@ TEXT = {
         "market_unavailable": "AGMARKNET ದರಗಳು ಸದ್ಯ ಲಭ್ಯವಿಲ್ಲ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮಾರುಕಟ್ಟೆ ದರಗಳನ್ನು ನೋಡಿ.",
         "market_empty": "ಈ ಬೆಳೆ ಮತ್ತು ಸ್ಥಳಕ್ಕೆ ಇತ್ತೀಚಿನ ದೃಢೀಕೃತ AGMARKNET ದರ ಸಿಗಲಿಲ್ಲ. ಮಾರುಕಟ್ಟೆ ದರಗಳಲ್ಲಿ ಇನ್ನೊಂದು ಜಿಲ್ಲೆ ಆಯ್ಕೆಮಾಡಿ.",
         "market_checked": "AGMARKNET ಪ್ರಕಟಿಸಿದ ದಿನಾಂಕದ ಸಗಟು ದರಗಳು.",
+        "upload_missing": "ಮೂಲಗಳ ಗ್ರಂಥಾಲಯದಿಂದ ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ದಾಖಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ ಹೊಸ ಸಂಪನ್ಮೂಲವನ್ನು ಸೇರಿಸಿ.",
+        "upload_no_evidence": "ಈ ಪ್ರಶ್ನೆಗೆ ಆಯ್ದ ದಾಖಲೆಗಳಲ್ಲಿ ಸಾಕಷ್ಟು ಆಧಾರ ಸಿಗಲಿಲ್ಲ. ದಾಖಲೆಯಲ್ಲಿರುವ ವಿಭಾಗದ ಶೀರ್ಷಿಕೆ ಅಥವಾ ನಿರ್ದಿಷ್ಟ ಪದ ಬಳಸಿ ಕೇಳಿ.",
     },
 }
 
@@ -71,12 +83,14 @@ TEXT = {
 class ChatRequest(BaseModel):
     question: str = Field(min_length=1, max_length=480, validation_alias=AliasChoices("question", "message"))
     language: Literal["auto", "en", "kn"] = "auto"
+    document_id: str | None = Field(default=None, max_length=64)
 
 
 def create_app(
     settings: Settings | None = None,
     ollama: Ollama | None = None,
     market_service: MarketService | None = None,
+    upload_store: UploadStore | None = None,
 ) -> FastAPI:
     settings = settings or Settings()
     ollama = ollama or Ollama(settings)
@@ -84,6 +98,7 @@ def create_app(
     index = EvidenceIndex(settings, sources, ollama)
     weather_client = httpx.Client()
     market_service = market_service or MarketService()
+    upload_store = upload_store or UploadStore()
 
     @asynccontextmanager
     async def lifespan(_app):
@@ -97,6 +112,7 @@ def create_app(
     app = FastAPI(title="Nela Atlas", version="1.0.0", lifespan=lifespan)
     app.include_router(field_brief_router(sources, settings.weather_enabled, weather_client))
     app.include_router(market_router(market_service))
+    app.include_router(make_upload_router(upload_store))
 
     @app.get("/api/status")
     @app.get("/api/health")
@@ -122,7 +138,8 @@ def create_app(
         return {"sources": [source.citation() for source in sources]}
 
     @app.post("/api/chat")
-    def chat(request: ChatRequest):
+    def chat(request: ChatRequest, response: Response, library_token: str | None = Header(default=None, alias="X-Atlas-Library")):
+        response.headers["Cache-Control"] = "no-store"
         start = monotonic()
         question = request.question.strip()
         language = answer_language(question, request.language)
@@ -152,10 +169,68 @@ def create_app(
                 return None, "router"
             return generation, tool_origin(generation, name, parameter, value)
 
+        def grounded(claims, mode, generation=None):
+            citations = {}
+            for claim in claims:
+                if claim.source.id not in citations:
+                    citations[claim.source.id] = claim.citation()
+            return reply(
+                "\n\n".join(claim.text for claim in claims),
+                citations=list(citations.values()), evidence=[claim.evidence() for claim in claims],
+                generation=generation, mode=mode,
+            )
+
+        def answer_from_proof(proof: Proof, tags: set[str] | None):
+            private = proof.fallback[0].source.origin == "upload"
+            selection_question = clean_document_question(question) if private else question
+            if not model_present(tags, settings.chat_model):
+                return grounded(proof.fallback, "extractive")
+
+            choices = {str(i): claim for i, claim in enumerate(proof.candidates, start=1)}
+            try:
+                generation = ollama.select_claims(selection_question, [(key, claim.text) for key, claim in choices.items()])
+            except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
+                LOGGER.warning("Atlas evidence selection unavailable (%s)", type(exc).__name__)
+                return grounded(proof.fallback, "extractive")
+
+            selection = read_claim_ids(generation)
+            if selection == []:
+                if proof.exact_reference(selection_question):
+                    return grounded(proof.fallback, "extractive", generation)
+                if private:
+                    return reply(messages["upload_no_evidence"], "insufficient_evidence", generation=generation)
+                return reply(messages["insufficient_evidence"], "insufficient_evidence", generation=generation, clarification=messages["clarify"])
+            if selection and all(key in choices for key in selection):
+                claims = [choices[key] for key in selection]
+                if proof.covers(claims):
+                    return grounded(claims, "generated", generation)
+            return grounded(proof.fallback, "extractive", generation)
+
         if not question or INJECTION.search(question):
             return reply(messages["rejected"], "rejected")
         if DOSAGE.search(question) and CHEMICAL.search(question):
             return reply(messages["dosage"], "rejected")
+
+        if request.document_id or UPLOAD_REFERENCE.search(question):
+            uploaded = upload_store.sources(library_token, request.document_id)
+            if not uploaded:
+                if request.document_id:
+                    raise HTTPException(404, messages["upload_missing"], headers={"Cache-Control": "no-store"})
+                return reply(messages["upload_missing"], "insufficient_evidence")
+            if DOCUMENT_OVERVIEW.fullmatch(question):
+                if len({source.document_id for source in uploaded}) != 1:
+                    return reply(messages["upload_missing"], "insufficient_evidence")
+                claims = list(islice((
+                    claim for source in uploaded if safe_uploaded_source(source)
+                    for claim in source_claims(source) if len(claim.text) >= 24
+                ), 4))
+                if claims:
+                    return grounded(claims, "extractive")
+            tags = ollama.status()
+            proof = document_proof(question, language, uploaded, ollama, use_embeddings=model_present(tags, settings.embedding_model))
+            if proof is None:
+                return reply(messages["upload_no_evidence"], "insufficient_evidence")
+            return answer_from_proof(proof, tags)
 
         calculation = calculator_request(question)
         if calculation is not None:
@@ -219,38 +294,14 @@ def create_app(
             return reply(summary, citations=[citation], tool={"name": "weather", "status": "success", "summary": citation["excerpt"], "origin": origin}, generation=generation, mode="tool")
 
         tags = ollama.status()
-        candidates = index.retrieve(question, language, model_present(tags, settings.embedding_model))
+        use_embeddings = model_present(tags, settings.embedding_model)
+        candidates = index.retrieve(question, language, use_embeddings)
         proof = build_proof(question, language, (*candidates, *(source for source in sources if source not in candidates)))
-        if proof is None:
-            return reply(messages["insufficient_evidence"], "insufficient_evidence", clarification=messages["clarify"])
-
-        def grounded(claims, mode, generation=None):
-            return reply(
-                "\n\n".join(claim.text for claim in claims),
-                citations=[claims[0].citation()], evidence=[claim.evidence() for claim in claims],
-                generation=generation, mode=mode,
-            )
-
-        if not model_present(tags, settings.chat_model):
-            return grounded(proof.fallback, "extractive")
-
-        choices = {str(i): claim for i, claim in enumerate(proof.candidates, start=1)}
-        try:
-            generation = ollama.select_claims(question, [(key, claim.text) for key, claim in choices.items()])
-        except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
-            LOGGER.warning("Atlas evidence selection unavailable (%s)", type(exc).__name__)
-            return grounded(proof.fallback, "extractive")
-
-        selection = read_claim_ids(generation)
-        if selection == []:
-            if proof.exact_reference(question):
-                return grounded(proof.fallback, "extractive", generation)
-            return reply(messages["insufficient_evidence"], "insufficient_evidence", generation=generation, clarification=messages["clarify"])
-        if selection and all(key in choices for key in selection):
-            claims = [choices[key] for key in selection]
-            if proof.covers(claims):
-                return grounded(claims, "generated", generation)
-        return grounded(proof.fallback, "extractive", generation)
+        if proof is None and library_token:
+            proof = document_proof(question, language, upload_store.sources(library_token), ollama, use_embeddings=use_embeddings)
+        if proof is not None:
+            return answer_from_proof(proof, tags)
+        return reply(messages["insufficient_evidence"], "insufficient_evidence", clarification=messages["clarify"])
 
     web_dir = Path(os.getenv("ATLAS_WEB_DIST", str(Path(__file__).resolve().parent.parent / "web" / "dist")))
     if (web_dir / "index.html").is_file():

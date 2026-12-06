@@ -4,6 +4,8 @@ Nela Atlas is a voice-first field assistant for Karnataka growers. Ask in Englis
 
 The app runs with pretrained **Qwen3 0.6B** and multilingual **EmbeddingGemma** via Ollama, **Qdrant** for local vector storage, **FastAPI**, and a **React + TypeScript** interface. One web origin serves the workspace and its API. Ollama and Qdrant storage stay on the server. The default chat model fits a small CPU host. Set `ATLAS_CHAT_MODEL` to an installed larger model if your host can support it.
 
+See the [technology stack and architecture](docs/nela-atlas-architecture.md) for the frontend, both retrieval paths, data sources, deployment and evaluation.
+
 ## Run with Docker Compose
 
 ```sh
@@ -34,7 +36,7 @@ Question or reviewed voice transcript
   → multilingual embeddings → local Qdrant → ranked reference notes
   → require matching evidence for the substance of the question
   → let Qwen3 select evidence IDs from the candidates
-  → render exact reviewed sentences and a source link for each claim
+  → render exact reference sentences and a source link for each claim
 ```
 
 The corpus contains reviewed summaries of agricultural guides. The assistant abstains when those notes leave part of the question unsupported, and offers a follow-up where useful. For example, a Soil Health Card reference supports which soil properties a card reports. A question about fertilizer prices needs a different source. Field-specific treatment or irrigation schedules need local measurements and advice.
@@ -42,6 +44,12 @@ The corpus contains reviewed summaries of agricultural guides. The assistant abs
 Field Briefs cover paddy water, ragi soil, drip systems, soil testing and compost. The checklist comes directly from the library and can be copied with its references. An optional weather estimate for one supported city displays separately from the agricultural evidence, with its own source and timestamp.
 
 The weather tool returns a current estimate for Bengaluru, Mysuru, Mandya, Dharwad or Shivamogga. The irrigation calculator converts a given water depth and area to litres when asked. The app validates tool arguments before execution.
+
+## Add a resource
+
+Open **Source Library → Add resource** to upload a text-based PDF, UTF-8 text file or Markdown file. Use **Ask about this file** to scope your next questions to that file. The assistant searches its extracted text and returns exact supporting passages with the document title and PDF page, when available. Ask in the language of the passage. A document-focused price question uses the figure from the file.
+
+Each browser can add up to ten files. The app accepts up to 5 MiB, 30 PDF pages and 100,000 extracted characters per file. Image-only scans need a text layer. Uploads belong to the current browser's library. SQLite stores extracted text and metadata, and **Remove** deletes the resource and its searchable text.
 
 ## Market Prices
 
@@ -53,9 +61,12 @@ You can also ask the assistant for a supported crop and district, such as “Wha
 | --- | --- |
 | `GET /api/status` | Runtime health, model availability, and corpus size |
 | `GET /api/sources` | Field-guide metadata |
+| `GET /api/uploads` | List resources for the browser library in `X-Atlas-Library` |
+| `POST /api/uploads` | Upload multipart `file`, with optional `title` and `language`, using the same header |
+| `DELETE /api/uploads/{id}` | Remove a resource from that browser library |
 | `GET /api/market-options` | AGMARKNET commodity names and Karnataka districts |
 | `GET /api/market-prices` | `commodity` and optional `district` |
-| `POST /api/chat` | `question` and optional `language` (`en`, `kn`, or `auto`) |
+| `POST /api/chat` | `question`, optional `language`, and optional `document_id` scoped by `X-Atlas-Library` |
 | `POST /api/field-brief` | `topic`, optional `city`, and `language` (`en` or `kn`) |
 
 ## Configuration
@@ -66,13 +77,14 @@ You can also ask the assistant for a supported crop and district, such as “Wha
 | `ATLAS_CHAT_MODEL` | `qwen3:0.6b` |
 | `ATLAS_EMBED_MODEL` | `embeddinggemma:latest` |
 | `ATLAS_VECTOR_PATH` | `data/atlas-qdrant` |
+| `ATLAS_UPLOAD_DB` | `data/atlas-uploads.sqlite3` |
 | `ATLAS_CONTEXT_WINDOW` | `3072` tokens |
 | `ATLAS_MAX_OUTPUT_TOKENS` | `128` tokens |
 | `ATLAS_OLLAMA_THREADS` | `2` CPU threads per request |
 | `ATLAS_MODEL_TIMEOUT` | `30` seconds per model request |
 | `ATLAS_ENABLE_WEATHER` | `true` |
 
-Keep the Ollama port private when hosting this app. Run one API worker per local Qdrant data directory so the process can hold the database lock. For shared hosting, put authentication and rate limits in front of the app and use persistent storage for the model and vector volumes.
+Keep the Ollama port private when hosting this app. Run one API worker per local Qdrant data directory so the process can hold the database lock. For shared hosting, put authentication and rate limits in front of the app and use persistent storage for the model, vector index and upload database.
 
 ## Evaluate
 
@@ -84,6 +96,6 @@ Run the checked-in cases against the running app. The runner checks exact claim 
 
 Add `--include-live` to check the external weather tool. A live CPU run passed all 39 cases with this flag, including four questions that previously returned unsupported answers, 12 reference questions, and two Field Briefs. The suite matched all 14 expected source attributions across the reference and brief cases.
 
-Run the deterministic backend checks with `python -m unittest nela_atlas.test_atlas nela_atlas.test_field_brief nela_atlas.test_market nela_atlas.test_market_chat`. The GitHub Actions workflow runs these checks, the frontend build, and Compose configuration validation.
+The GitHub Actions workflow runs the deterministic backend checks, the frontend build, and Compose configuration validation. The workflow lists the [backend test modules](.github/workflows/nela-atlas.yml).
 
 The original Streamlit project is documented in [README.legacy.md](README.legacy.md).
