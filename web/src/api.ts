@@ -67,6 +67,34 @@ export interface SystemStatus {
   context_window: number;
 }
 
+export interface MarketPriceRow {
+  commodity: string;
+  variety: string | null;
+  district: string;
+  market: string;
+  reported_date: string;
+  unit: string;
+  currency: string;
+  min_price: number | null;
+  max_price: number | null;
+  modal_price: number | null;
+  price_type?: 'weighted_modal' | 'modal';
+  is_stale?: boolean;
+}
+
+export interface MarketPricesResult {
+  status: 'ok' | 'empty' | 'unavailable' | 'stale';
+  provider: { name: string; url: string };
+  checked_at: string;
+  rows: MarketPriceRow[];
+  message: string | null;
+}
+
+export interface MarketOptions {
+  commodities: string[];
+  districts: string[];
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`/api${path}`, init);
   if (!response.ok) throw new Error(`Request failed (${response.status})`);
@@ -97,4 +125,14 @@ export function createFieldBrief(topic: FieldTopic, city: FieldCity | '', langua
     body: JSON.stringify({ topic, city: city || undefined, language }),
     signal,
   });
+}
+
+export function fetchMarketPrices(commodity: string, district: string, signal: AbortSignal) {
+  const query = new URLSearchParams({ commodity });
+  if (district) query.set('district', district);
+  return request<MarketPricesResult>(`/market-prices?${query}`, { signal });
+}
+
+export function fetchMarketOptions(signal: AbortSignal) {
+  return request<MarketOptions>('/market-options', { signal });
 }

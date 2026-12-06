@@ -3,14 +3,15 @@ import type { FormEvent, KeyboardEvent } from 'react';
 import {
   Activity, ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, AudioLines, BookOpen, Calculator,
   Check, ChevronRight, CircleAlert, ClipboardCheck, CloudSun, Droplet, FileText, Globe2, Leaf, LoaderCircle, Menu, Mic,
-  Plus, RefreshCw, Search, Sprout, Square, X,
+  Plus, RefreshCw, Search, Sprout, Square, TrendingUp, X,
 } from 'lucide-react';
 import { askQuestion, fetchSources, fetchStatus } from './api';
 import type { ChatResult, Language, Source, SystemStatus } from './api';
 import EvidenceList, { sourceHref } from './EvidenceList';
 import FieldBrief from './FieldBrief';
+import MarketPrices from './MarketPrices';
 
-type View = 'assistant' | 'brief' | 'library' | 'system';
+type View = 'assistant' | 'brief' | 'market' | 'library' | 'system';
 const questionLimit = 480;
 type ChatTurn = { id: number; question: string; language: Language; result?: ChatResult; error?: string };
 type SpeechSession = {
@@ -32,6 +33,7 @@ type SpeechWindow = Window & {
 const nav = [
   { value: 'assistant', label: 'Field assistant', kannada: 'ಕೃಷಿ ಸಹಾಯಕ', icon: Sprout },
   { value: 'brief', label: 'Field Brief', kannada: 'ಹೊಲದ ಪರಿಶೀಲನಾ ಪಟ್ಟಿ', icon: ClipboardCheck },
+  { value: 'market', label: 'Market prices', kannada: 'ಮಾರುಕಟ್ಟೆ ಬೆಲೆಗಳು', icon: TrendingUp },
   { value: 'library', label: 'Source library', kannada: 'ಮೂಲಗಳ ಗ್ರಂಥಾಲಯ', icon: BookOpen },
   { value: 'system', label: 'System status', kannada: 'ಸಿಸ್ಟಮ್ ಸ್ಥಿತಿ', icon: Activity },
 ] as const;
@@ -54,6 +56,7 @@ const copy = {
     evidence: 'Evidence', browse: 'Browse source library', tools: 'Tools & usage',
     clarify: 'What would help', addDetails: 'Add details to your question', declined: 'Question declined',
     insufficient: 'Insufficient evidence', reference: 'Reference excerpt', unavailable: 'Answer model unavailable',
+    prices: 'Check market prices',
   },
   kn: {
     newSession: 'ಹೊಸ ಸಂಭಾಷಣೆ', heroEyebrow: 'ಕರ್ನಾಟಕ', heroTitle: 'ಸ್ಥಳೀಯ ಜ್ಞಾನ.\nಉತ್ತಮ ಕೃಷಿ ನಿರ್ಧಾರಗಳು.',
@@ -65,6 +68,7 @@ const copy = {
     evidence: 'ಉಲ್ಲೇಖಗಳು', browse: 'ಮೂಲಗಳ ಗ್ರಂಥಾಲಯ ನೋಡಿ', tools: 'ಸಾಧನಗಳು ಮತ್ತು ಬಳಕೆ',
     clarify: 'ಬೇಕಾದ ಮಾಹಿತಿ', addDetails: 'ಪ್ರಶ್ನೆಗೆ ವಿವರಗಳನ್ನು ಸೇರಿಸಿ', declined: 'ಪ್ರಶ್ನೆಯನ್ನು ತಿರಸ್ಕರಿಸಲಾಗಿದೆ',
     insufficient: 'ಸಾಕಷ್ಟು ಆಧಾರವಿಲ್ಲ', reference: 'ಮೂಲದ ಆಯ್ದ ಭಾಗ', unavailable: 'ಉತ್ತರ ಮಾದರಿ ಲಭ್ಯವಿಲ್ಲ',
+    prices: 'ಮಾರುಕಟ್ಟೆ ಬೆಲೆಗಳನ್ನು ನೋಡಿ',
   },
 };
 
@@ -72,7 +76,7 @@ const languageName = { en: 'English', kn: 'ಕನ್ನಡ' };
 
 function currentView(): View {
   const hash = window.location.hash.slice(1);
-  return hash === 'brief' || hash === 'library' || hash === 'system' ? hash : 'assistant';
+  return hash === 'brief' || hash === 'market' || hash === 'library' || hash === 'system' ? hash : 'assistant';
 }
 
 function initialLanguage(): Language {
@@ -421,7 +425,7 @@ function App() {
                 </form>
                 {voiceError && <p className="voice-error" role="status"><CircleAlert size={15} />{voiceError}</p>}
                 {!turns.length && <div className="suggestions">
-                  <p>{strings.suggestions}</p>
+                  <header><p>{strings.suggestions}</p><button type="button" className="text-button" onClick={() => go('market')}>{strings.prices}<ArrowRight size={14} /></button></header>
                   <div>{suggestions.filter((prompt) => !prompt.requiresWeather || system?.weather_available !== false).map(({ icon: Icon, label, knLabel, question: english, kn }) => <button key={label} type="button" onClick={() => void submit(language === 'kn' ? kn : english)}><Icon size={16} /><span>{language === 'kn' ? knLabel : label}</span><ArrowUpRight size={13} /></button>)}</div>
                 </div>}
               </section>
@@ -439,6 +443,7 @@ function App() {
             </div>
           </>}
           <div hidden={view !== 'brief'}><FieldBrief language={language} weatherAvailable={system?.weather_available} /></div>
+          <div hidden={view !== 'market'}><MarketPrices language={language} active={view === 'market'} /></div>
           {view === 'library' && <section className="utility-page" aria-labelledby="library-title">
             <div className="utility-heading"><span className="assistant-icon"><BookOpen size={24} /></span><div><h1 id="library-title">{language === 'kn' ? 'ಮೂಲಗಳ ಗ್ರಂಥಾಲಯ' : 'Source library'}</h1><p>Explore the reference material available to the field assistant.</p></div></div>
             <div className="library-controls">

@@ -18,6 +18,8 @@ from pydantic import AliasChoices, BaseModel, Field
 from .engine import EvidenceIndex, INJECTION, Ollama, Settings, answer_language, load_sources, model_present
 from .field_brief import field_brief_router
 from .grounding import build_proof, scope_issue
+from .market import MarketService, market_router
+from .market_chat import market_answer, parse_market_question
 from .tools import calculator_request, fetch_weather, requested_weather, weather_citation, weather_scope_issue
 
 
@@ -37,6 +39,12 @@ TEXT = {
         "dosage": "Check the approved product label and ask your local Raitha Samparka Kendra or a qualified agricultural advisor about application rates.",
         "calculation_error": "I couldn’t evaluate that calculation. Use ordinary arithmetic and avoid dividing by zero.",
         "weather_error": "Current weather is unavailable. Try again later.",
+        "market_commodity": "Which crop’s wholesale price would you like? Try tomato, onion or ragi.",
+        "market_district": "Choose one Karnataka district or use Market Prices to browse reporting markets.",
+        "market_scope": "Market Prices shows the latest published Karnataka wholesale reports. Each quote has its own report date.",
+        "market_unavailable": "AGMARKNET prices are temporarily unavailable. Check Market Prices again shortly.",
+        "market_empty": "AGMARKNET has no verified recent price for that crop and location. Try another district in Market Prices.",
+        "market_checked": "Dated wholesale reports from AGMARKNET.",
     },
     "kn": {
         "insufficient_evidence": "ಈ ಪ್ರಶ್ನೆಗೆ ಅಥವಾ ಹೇಳಿಕೆಗೆ ಗ್ರಂಥಾಲಯದಲ್ಲಿ ಸಾಕಷ್ಟು ಆಧಾರ ಸಿಗಲಿಲ್ಲ.",
@@ -50,6 +58,12 @@ TEXT = {
         "dosage": "ಬಳಕೆಯ ಪ್ರಮಾಣಕ್ಕಾಗಿ ಉತ್ಪನ್ನದ ಅಧಿಕೃತ ಲೇಬಲ್ ನೋಡಿ ಮತ್ತು ಸ್ಥಳೀಯ ರೈತ ಸಂಪರ್ಕ ಕೇಂದ್ರ ಅಥವಾ ಅರ್ಹ ಕೃಷಿ ತಜ್ಞರನ್ನು ಸಂಪರ್ಕಿಸಿ.",
         "calculation_error": "ಲೆಕ್ಕ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಸಾಮಾನ್ಯ ಗಣಿತ ಬಳಸಿ ಮತ್ತು ಶೂನ್ಯದಿಂದ ಭಾಗಿಸಬೇಡಿ.",
         "weather_error": "ಪ್ರಸ್ತುತ ಹವಾಮಾನ ಮಾಹಿತಿ ಸಿಗಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+        "market_commodity": "ಯಾವ ಬೆಳೆಯ ಸಗಟು ದರ ಬೇಕು? ಟೊಮೆಟೊ, ಈರುಳ್ಳಿ ಅಥವಾ ರಾಗಿ ಪ್ರಯತ್ನಿಸಿ.",
+        "market_district": "ಕರ್ನಾಟಕದ ಒಂದು ಜಿಲ್ಲೆ ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ ವರದಿ ಮಾಡುವ ಮಾರುಕಟ್ಟೆಗಳನ್ನು ಮಾರುಕಟ್ಟೆ ದರಗಳ ವಿಭಾಗದಲ್ಲಿ ನೋಡಿ.",
+        "market_scope": "ಮಾರುಕಟ್ಟೆ ದರಗಳ ವಿಭಾಗದಲ್ಲಿ ಕರ್ನಾಟಕದ ಇತ್ತೀಚಿನ ಪ್ರಕಟಿತ ಸಗಟು ದರಗಳು ಸಿಗುತ್ತವೆ. ಪ್ರತಿ ದರದ ವರದಿ ದಿನಾಂಕವನ್ನು ತೋರಿಸಲಾಗುತ್ತದೆ.",
+        "market_unavailable": "AGMARKNET ದರಗಳು ಸದ್ಯ ಲಭ್ಯವಿಲ್ಲ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮಾರುಕಟ್ಟೆ ದರಗಳನ್ನು ನೋಡಿ.",
+        "market_empty": "ಈ ಬೆಳೆ ಮತ್ತು ಸ್ಥಳಕ್ಕೆ ಇತ್ತೀಚಿನ ದೃಢೀಕೃತ AGMARKNET ದರ ಸಿಗಲಿಲ್ಲ. ಮಾರುಕಟ್ಟೆ ದರಗಳಲ್ಲಿ ಇನ್ನೊಂದು ಜಿಲ್ಲೆ ಆಯ್ಕೆಮಾಡಿ.",
+        "market_checked": "AGMARKNET ಪ್ರಕಟಿಸಿದ ದಿನಾಂಕದ ಸಗಟು ದರಗಳು.",
     },
 }
 
@@ -59,12 +73,18 @@ class ChatRequest(BaseModel):
     language: Literal["auto", "en", "kn"] = "auto"
 
 
-def create_app(settings: Settings | None = None, ollama: Ollama | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    ollama: Ollama | None = None,
+    market_service: MarketService | None = None,
+) -> FastAPI:
     settings = settings or Settings()
     ollama = ollama or Ollama(settings)
     sources = load_sources(settings.knowledge_path)
     index = EvidenceIndex(settings, sources, ollama)
     weather_client = httpx.Client()
+    market_service = market_service or MarketService()
+
     @asynccontextmanager
     async def lifespan(_app):
         yield
@@ -72,9 +92,11 @@ def create_app(settings: Settings | None = None, ollama: Ollama | None = None) -
             index.client.close()
         ollama.client.close()
         weather_client.close()
+        market_service.close()
 
     app = FastAPI(title="Nela Atlas", version="1.0.0", lifespan=lifespan)
     app.include_router(field_brief_router(sources, settings.weather_enabled, weather_client))
+    app.include_router(market_router(market_service))
 
     @app.get("/api/status")
     @app.get("/api/health")
@@ -154,6 +176,29 @@ def create_app(settings: Settings | None = None, ollama: Ollama | None = None) -
 
         if scope_issue(question):
             return reply(messages["field"], "insufficient_evidence", clarification=messages["field_clarify"])
+
+        market_query = parse_market_question(question)
+        if market_query is not None:
+            if market_query.issue or not market_query.commodity:
+                return reply(messages[f"market_{market_query.issue or 'commodity'}"], "insufficient_evidence")
+            result = market_service.lookup(market_query.commodity, market_query.district)
+            if market_query.market:
+                rows = [row for row in result["rows"] if row["market"].casefold() == market_query.market.casefold()]
+                result = {**result, "rows": rows}
+            if not result["rows"]:
+                message = messages["market_unavailable" if result["status"] == "unavailable" else "market_empty"]
+                return reply(message, "insufficient_evidence", tool={
+                    "name": "market_prices", "status": "error", "summary": message, "origin": "router",
+                }, mode="tool")
+            provider = result["provider"]
+            citation = {
+                "id": "agmarknet-market-prices", "title": provider["name"], "url": provider["url"],
+                "language": "en", "page": None, "excerpt": messages["market_checked"],
+            }
+            return reply(market_answer(language, result), citations=[citation], tool={
+                "name": "market_prices", "status": "success", "summary": messages["market_checked"], "origin": "router",
+            }, mode="tool")
+
         weather_issue = weather_scope_issue(question)
         if weather_issue:
             return reply(messages[f"weather_{weather_issue}"], "insufficient_evidence", clarification=messages["weather_clarify"])
