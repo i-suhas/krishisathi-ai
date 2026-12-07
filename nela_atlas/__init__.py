@@ -1,0 +1,1 @@
+"""NelaNudi agricultural evidence assistant."""

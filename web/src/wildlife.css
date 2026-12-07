@@ -1,0 +1,75 @@
+.wildlife-page {
+  --wildlife-line: #d5ddcc;
+  --wildlife-soft: #edf2e4;
+}
+
+.wildlife-contact {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border: 1px solid #e3d7b6;
+  border-radius: 12px;
+  background: #faf4e3;
+  color: #503e26;
+}
+
+.wildlife-contact > svg { align-self: flex-start; margin-top: 2px; color: #855625; }
+.wildlife-contact > div:nth-child(2) { flex: 1; min-width: 0; }
+.wildlife-contact p { font-size: 13px; line-height: 1.55; font-weight: 650; }
+.wildlife-contact-retry { margin-top: 4px; }
+.wildlife-source { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 12px; }
+.wildlife-contact-actions, .wildlife-preview-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.wildlife-grid { display: grid; gap: 16px; max-width: 760px; align-items: start; }
+.wildlife-grid:has(.wildlife-preview) { max-width: none; grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); }
+.wildlife-panel { min-width: 0; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); padding: clamp(15px, 2.1vw, 24px); }
+.wildlife-preview h2 { font: 400 32px/1.08 var(--serif); }
+:lang(kn) .wildlife-preview h2 { font-size: 22px; line-height: 1.35; }
+
+.wildlife-form fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+.wildlife-form legend { padding: 0; margin-bottom: 10px; font-size: 14px; font-weight: 700; }
+.wildlife-options { display: flex; flex-wrap: wrap; gap: 7px; }
+.wildlife-options label { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 11px; border: 1px solid var(--wildlife-line); border-radius: 8px; font-size: 13px; font-weight: 650; cursor: pointer; }
+.wildlife-options label:has(:checked) { border-color: #839e73; background: var(--wildlife-soft); color: var(--accent); }
+.wildlife-options input { margin: 0; accent-color: var(--accent); }
+
+.wildlife-location { padding: 15px 0; margin-top: 16px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.wildlife-location h2 { font: 700 14px/1.4 'DM Sans', 'Noto Sans Kannada', system-ui, sans-serif; }
+.wildlife-location p, .wildlife-form-hint { margin: 6px 0 10px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.wildlife-form label:not(.wildlife-options label), .wildlife-copy-fallback { display: block; margin: 13px 0 6px; font-size: 13px; font-weight: 700; }
+.wildlife-form input:not([type='radio']), .wildlife-form textarea, .wildlife-copy-fallback textarea { display: block; width: 100%; min-width: 0; min-height: 41px; padding: 8px 10px; border: 1px solid var(--wildlife-line); border-radius: 7px; background: #fafbf4; color: var(--ink); font: 400 14px/1.5 'DM Sans', 'Noto Sans Kannada', system-ui, sans-serif; }
+.wildlife-form textarea, .wildlife-copy-fallback textarea { resize: vertical; }
+.wildlife-copy-fallback textarea { margin-top: 6px; }
+
+.wildlife-position { display: flex; gap: 7px; align-items: flex-start; padding: 9px 10px; border: 1px solid var(--wildlife-line); border-radius: 7px; background: var(--wildlife-soft); color: var(--accent); }
+.wildlife-position > svg { margin-top: 1px; }
+.wildlife-position > div { display: grid; flex: 1; min-width: 0; gap: 2px; }
+.wildlife-position strong, .wildlife-position span { font-size: 12px; overflow-wrap: anywhere; }
+.wildlife-remove { display: grid; place-items: center; padding: 0; width: 35px; height: 35px; border: 0; background: transparent; color: var(--accent); border-radius: 6px; }
+.wildlife-remove:hover:not(:disabled) { background: #dae6ce; }
+
+.wildlife-button { display: inline-flex; justify-content: center; align-items: center; gap: 7px; min-height: 42px; padding: 7px 12px; border: 1px solid var(--wildlife-line); border-radius: 8px; color: var(--accent); background: var(--surface); font-size: 13px; font-weight: 700; line-height: 1.35; text-align: center; text-decoration: none; }
+.wildlife-button:hover:not(:disabled) { background: var(--wildlife-soft); }
+.wildlife-emergency { color: #783724; border-color: #e2c7b2; }
+.wildlife-button.wildlife-emergency:hover { background: #f7e9df; }
+.wildlife-button.wildlife-primary { background: var(--forest); border-color: var(--forest); color: #f9faef; }
+.wildlife-button.wildlife-primary:hover:not(:disabled) { background: var(--accent); }
+.wildlife-button:disabled { opacity: .6; }
+.wildlife-form .wildlife-primary { margin-top: 16px; }
+.wildlife-form-hint { margin-bottom: 0; }
+
+.wildlife-preview { scroll-margin-top: 18px; }
+.wildlife-status { margin: 7px 0 12px; color: var(--accent); font-size: 13px; font-weight: 700; }
+.wildlife-summary { margin: 0; padding: 12px 14px; border: 1px solid var(--wildlife-line); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; background: #f5f8ee; color: var(--ink); font: 400 14px/1.55 'DM Sans', 'Noto Sans Kannada', system-ui, sans-serif; }
+.wildlife-detail { margin-top: 10px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.wildlife-preview-actions { margin-top: 13px; }
+.wildlife-error { margin-top: 8px; color: #883725; font-size: 13px; }
+.wildlife-feedback { margin-top: 8px; color: var(--accent); font-size: 13px; }
+
+@media (max-width: 850px) {
+  .wildlife-grid:has(.wildlife-preview) { grid-template-columns: minmax(0, 1fr); }
+  .wildlife-contact { flex-wrap: wrap; }
+  .wildlife-contact-actions { width: 100%; }
+}

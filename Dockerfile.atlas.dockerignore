@@ -1,0 +1,9 @@
+*
+!requirements-atlas.txt
+!nela_atlas/
+!nela_atlas/**
+!web/
+!web/**
+**/__pycache__/
+web/node_modules/
+web/dist/
