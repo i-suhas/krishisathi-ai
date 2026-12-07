@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { CircleAlert, FileText, LoaderCircle, LockKeyhole, MessageSquare, Plus, Trash2, Upload } from 'lucide-react';
+import { CircleAlert, FileText, FlaskConical, LoaderCircle, LockKeyhole, MessageSquare, Plus, Trash2, Upload } from 'lucide-react';
 import { AtlasRequestError, deleteResource, fetchUploads, uploadResource } from './api';
 import type { Language, UploadedResource } from './api';
+import SoilCardReader from './SoilCardReader';
 
 const maxBytes = 5 * 1024 * 1024;
 const maxDocuments = 10;
@@ -19,6 +20,7 @@ const labels = {
     badFile: 'Choose a searchable PDF, TXT, or Markdown file.', badSize: 'Choose a nonempty file up to 5 MiB.',
     limit: 'Your library holds 10 resources. Delete one to add another.',
     ask: 'Ask about this file', delete: 'Delete', deletePrefix: 'Delete', cancel: 'Cancel', removing: 'Deleting…', deleted: 'Resource deleted.', added: 'Resource added.',
+    readSoilCard: 'Read soil card', closeSoilCard: 'Close soil card',
     confirm: 'Delete this resource from your library?', page: 'page', pages: 'pages',
   },
   kn: {
@@ -32,6 +34,7 @@ const labels = {
     badFile: 'ಹುಡುಕಬಹುದಾದ PDF, TXT ಅಥವಾ Markdown ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ.', badSize: '5 MiB ವರೆಗಿನ ಖಾಲಿಯಲ್ಲದ ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ.',
     limit: 'ನಿಮ್ಮ ಗ್ರಂಥಾಲಯದಲ್ಲಿ 10 ಸಂಪನ್ಮೂಲಗಳನ್ನು ಇಡಬಹುದು. ಹೊಸದನ್ನು ಸೇರಿಸಲು ಒಂದನ್ನು ಅಳಿಸಿ.',
     ask: 'ಈ ಫೈಲ್ ಬಗ್ಗೆ ಕೇಳಿ', delete: 'ಅಳಿಸಿ', deletePrefix: 'ಅಳಿಸಿ', cancel: 'ರದ್ದುಮಾಡಿ', removing: 'ಅಳಿಸಲಾಗುತ್ತಿದೆ…', deleted: 'ಸಂಪನ್ಮೂಲವನ್ನು ಅಳಿಸಲಾಗಿದೆ.', added: 'ಸಂಪನ್ಮೂಲವನ್ನು ಸೇರಿಸಲಾಗಿದೆ.',
+    readSoilCard: 'ಮಣ್ಣಿನ ಆರೋಗ್ಯ ಚೀಟಿ ಓದಿ', closeSoilCard: 'ಮಣ್ಣಿನ ಚೀಟಿ ಮುಚ್ಚಿ',
     confirm: 'ಈ ಸಂಪನ್ಮೂಲವನ್ನು ನಿಮ್ಮ ಗ್ರಂಥಾಲಯದಿಂದ ಅಳಿಸಬೇಕೇ?', page: 'ಪುಟ', pages: 'ಪುಟಗಳು',
   },
 };
@@ -49,6 +52,7 @@ export default function ResourceLibrary({ language, onAsk, onDelete }: {
   const [revision, setRevision] = useState(0);
   const [open, setOpen] = useState(false);
   const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [soilCardId, setSoilCardId] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState<Notice>(null);
@@ -137,6 +141,7 @@ export default function ResourceLibrary({ language, onAsk, onDelete }: {
       if (!controller.signal.aborted) {
         setDocuments((previous) => previous?.filter((resource) => resource.id !== id) ?? []);
         setConfirmId(null);
+        setSoilCardId((previous) => previous === id ? null : previous);
         setNotice('deleted');
         onDelete(id);
         addButton.current?.focus();
@@ -197,8 +202,10 @@ export default function ResourceLibrary({ language, onAsk, onDelete }: {
         <button type="button" className="text-button" onClick={() => setConfirmId(null)} disabled={busy !== null}>{strings.cancel}</button>
       </div> : <div className="resource-actions">
         <button type="button" className="text-button" onClick={() => onAsk(resource)} disabled={busy !== null}><MessageSquare size={15} aria-hidden="true" />{strings.ask}</button>
+        <button type="button" className="text-button" aria-expanded={soilCardId === resource.id} aria-controls={`soil-card-${resource.id}`} onClick={() => setSoilCardId((previous) => previous === resource.id ? null : resource.id)} disabled={busy !== null}><FlaskConical size={15} aria-hidden="true" />{soilCardId === resource.id ? strings.closeSoilCard : strings.readSoilCard}</button>
         <button type="button" className="text-button resource-delete" aria-label={`${strings.deletePrefix} ${resource.title}`} onClick={() => { setConfirmId(resource.id); setError(''); setNotice(null); }} disabled={busy !== null}><Trash2 size={15} aria-hidden="true" />{strings.delete}</button>
       </div>}
+      {soilCardId === resource.id && <SoilCardReader documentId={resource.id} panelId={`soil-card-${resource.id}`} language={language} />}
     </li>)}</ul>}
   </section>;
 }

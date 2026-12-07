@@ -3,7 +3,7 @@ import type { FormEvent, KeyboardEvent } from 'react';
 import {
   Activity, ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, AudioLines, BookOpen, Calculator,
   Check, ChevronRight, CircleAlert, ClipboardCheck, CloudSun, Droplet, FileText, Globe2, Leaf, LoaderCircle, Menu, Mic,
-  Plus, RefreshCw, Search, Sprout, Square, TrendingUp, X,
+  PawPrint, Plus, RefreshCw, Search, Sprout, Square, TrendingUp, X,
 } from 'lucide-react';
 import { askQuestion, AtlasRequestError, fetchSources, fetchStatus } from './api';
 import type { ChatResult, Language, Source, SystemStatus, UploadedResource } from './api';
@@ -11,8 +11,9 @@ import EvidenceList, { sourceHref } from './EvidenceList';
 import FieldBrief from './FieldBrief';
 import MarketPrices from './MarketPrices';
 import ResourceLibrary from './ResourceLibrary';
+import WildlifeReport from './WildlifeReport';
 
-type View = 'assistant' | 'brief' | 'market' | 'library' | 'system';
+type View = 'assistant' | 'brief' | 'market' | 'wildlife' | 'library' | 'system';
 const questionLimit = 480;
 type ChatTurn = { id: number; question: string; language: Language; documentId?: string; result?: ChatResult; error?: string; resourceMissing?: boolean };
 type SpeechSession = {
@@ -35,6 +36,7 @@ const nav = [
   { value: 'assistant', label: 'Field assistant', kannada: 'ಕೃಷಿ ಸಹಾಯಕ', icon: Sprout },
   { value: 'brief', label: 'Field Brief', kannada: 'ಹೊಲದ ಪರಿಶೀಲನಾ ಪಟ್ಟಿ', icon: ClipboardCheck },
   { value: 'market', label: 'Market prices', kannada: 'ಮಾರುಕಟ್ಟೆ ಬೆಲೆಗಳು', icon: TrendingUp },
+  { value: 'wildlife', label: 'Wildlife report', kannada: 'ವನ್ಯಜೀವಿ ವರದಿ', icon: PawPrint },
   { value: 'library', label: 'Source library', kannada: 'ಮೂಲಗಳ ಗ್ರಂಥಾಲಯ', icon: BookOpen },
   { value: 'system', label: 'System status', kannada: 'ಸಿಸ್ಟಮ್ ಸ್ಥಿತಿ', icon: Activity },
 ] as const;
@@ -59,7 +61,7 @@ const copy = {
     insufficient: 'Insufficient evidence', reference: 'Reference excerpt', unavailable: 'Answer model unavailable',
     prices: 'Check market prices',
     documentScope: 'Searching only', clearDocument: 'Clear document focus', askDocument: 'Ask about this file…', missingDocument: 'This resource is unavailable. Choose another file or ask across the library.',
-    libraryIntro: 'Browse agricultural references and add your own files.', builtIn: 'Built-in references',
+    libraryIntro: 'Browse agricultural references, add your own files, or upload a Soil Health Card to read its results.', builtIn: 'Built-in references',
   },
   kn: {
     newSession: 'ಹೊಸ ಸಂಭಾಷಣೆ', heroEyebrow: 'ಕರ್ನಾಟಕ', heroTitle: 'ಸ್ಥಳೀಯ ಜ್ಞಾನ.\nಉತ್ತಮ ಕೃಷಿ ನಿರ್ಧಾರಗಳು.',
@@ -73,7 +75,7 @@ const copy = {
     insufficient: 'ಸಾಕಷ್ಟು ಆಧಾರವಿಲ್ಲ', reference: 'ಮೂಲದ ಆಯ್ದ ಭಾಗ', unavailable: 'ಉತ್ತರ ಮಾದರಿ ಲಭ್ಯವಿಲ್ಲ',
     prices: 'ಮಾರುಕಟ್ಟೆ ಬೆಲೆಗಳನ್ನು ನೋಡಿ',
     documentScope: 'ಈ ಫೈಲ್‌ನಲ್ಲಿ ಮಾತ್ರ ಹುಡುಕಲಾಗುತ್ತದೆ', clearDocument: 'ಫೈಲ್ ಆಯ್ಕೆ ತೆರವುಗೊಳಿಸಿ', askDocument: 'ಈ ಫೈಲ್ ಬಗ್ಗೆ ಕೇಳಿ…', missingDocument: 'ಈ ಸಂಪನ್ಮೂಲ ಲಭ್ಯವಿಲ್ಲ. ಬೇರೊಂದು ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ ಗ್ರಂಥಾಲಯದಲ್ಲಿ ಕೇಳಿ.',
-    libraryIntro: 'ಕೃಷಿ ಉಲ್ಲೇಖಗಳನ್ನು ನೋಡಿ ಮತ್ತು ನಿಮ್ಮ ಫೈಲ್‌ಗಳನ್ನು ಸೇರಿಸಿ.', builtIn: 'ಅಂತರ್ನಿರ್ಮಿತ ಉಲ್ಲೇಖಗಳು',
+    libraryIntro: 'ಕೃಷಿ ಉಲ್ಲೇಖಗಳನ್ನು ನೋಡಿ, ನಿಮ್ಮ ಫೈಲ್‌ಗಳನ್ನು ಸೇರಿಸಿ ಅಥವಾ ಮಣ್ಣಿನ ಆರೋಗ್ಯ ಚೀಟಿಯನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ ಫಲಿತಾಂಶ ಓದಿ.', builtIn: 'ಅಂತರ್ನಿರ್ಮಿತ ಉಲ್ಲೇಖಗಳು',
   },
 };
 
@@ -81,7 +83,7 @@ const languageName = { en: 'English', kn: 'ಕನ್ನಡ' };
 
 function currentView(): View {
   const hash = window.location.hash.slice(1);
-  return hash === 'brief' || hash === 'market' || hash === 'library' || hash === 'system' ? hash : 'assistant';
+  return hash === 'brief' || hash === 'market' || hash === 'wildlife' || hash === 'library' || hash === 'system' ? hash : 'assistant';
 }
 
 function initialLanguage(): Language {
@@ -372,9 +374,9 @@ function App() {
       <a className="skip-link" href="#main-content" onClick={(event) => { event.preventDefault(); mainContent.current?.focus(); }}>Skip to main content</a>
       {menuOpen && <button type="button" className="mobile-scrim" onClick={() => setMenuOpen(false)} aria-label="Close navigation" />}
       <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`} aria-label="Workspace navigation">
-        <button type="button" className="brand" onClick={() => go('assistant')} aria-label="Nela Atlas home">
+        <button type="button" className="brand" onClick={() => go('assistant')} aria-label="NelaNudi home">
           <span className="brand-icon"><Sprout size={23} strokeWidth={1.7} /></span>
-          <span><strong>Nela Atlas</strong><small>FIELD INTELLIGENCE</small></span>
+          <span><strong>NelaNudi</strong><small>FIELD INTELLIGENCE</small></span>
         </button>
         <button type="button" className="new-session" onClick={clearSession}><Plus size={17} />{strings.newSession}</button>
         <div className="navigation-group">
@@ -399,7 +401,7 @@ function App() {
         <header className="topbar">
           <div className="topbar-context">
             <button ref={menuButton} type="button" className="mobile-menu icon-button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
-            <span className="topbar-home">Nela Atlas</span><ChevronRight size={13} className="topbar-divider" />
+            <span className="topbar-home">NelaNudi</span><ChevronRight size={13} className="topbar-divider" />
             <span>{language === 'kn' ? nav.find((item) => item.value === view)?.kannada : nav.find((item) => item.value === view)?.label}</span>
           </div>
           <div className="language-picker" role="group" aria-label="Answer and voice language">
@@ -428,7 +430,7 @@ function App() {
                     <div className="answer-row">
                       <span className="answer-icon"><Sprout size={19} /></span>
                       <div className="answer-content" lang={turn.result?.language ?? turn.language}>
-                        <span className="answer-speaker">Nela Atlas</span>
+                        <span className="answer-speaker">NelaNudi</span>
                         {turn.result && <Answer result={turn.result} onClarify={() => clarify(turn.question)} />}
                         {turn.id === pending && <p className="working"><LoaderCircle size={16} className="spinner" />{strings.working}</p>}
                         {turn.error && <p className="turn-error"><CircleAlert size={16} />{turn.error} {!turn.resourceMissing && <button type="button" disabled={pending !== null} onClick={() => void submit(turn.question, turn)}>Retry</button>}</p>}
@@ -473,6 +475,7 @@ function App() {
           </>}
           <div hidden={view !== 'brief'}><FieldBrief language={language} weatherAvailable={system?.weather_available} /></div>
           <div hidden={view !== 'market'}><MarketPrices language={language} active={view === 'market'} /></div>
+          {view === 'wildlife' && <WildlifeReport language={language} />}
           {view === 'library' && <section className="utility-page" aria-labelledby="library-title">
             <div className="utility-heading"><span className="assistant-icon"><BookOpen size={24} /></span><div><h1 id="library-title">{language === 'kn' ? 'ಮೂಲಗಳ ಗ್ರಂಥಾಲಯ' : 'Source library'}</h1><p>{strings.libraryIntro}</p></div></div>
             <ResourceLibrary language={language} onAsk={focusResource} onDelete={clearDeletedFocus} />
@@ -498,7 +501,7 @@ function App() {
             {systemError && <p className="utility-empty" role="status"><CircleAlert size={20} />Could not reach the API. Refresh to try again.</p>}
           </section>}
         </main>
-        <footer className="footer"><span><Sprout size={15} aria-hidden="true" /> Nela Atlas</span><button type="button" className="text-button" onClick={() => view === 'assistant' && turns.length ? latestMessage.current?.scrollIntoView({ behavior: 'smooth' }) : go('assistant')}>{view === 'assistant' && turns.length ? <>Latest answer <ArrowDown size={14} /></> : <>Field assistant <ArrowUpRight size={14} /></>}</button></footer>
+        <footer className="footer"><span><Sprout size={15} aria-hidden="true" /> NelaNudi</span><button type="button" className="text-button" onClick={() => view === 'assistant' && turns.length ? latestMessage.current?.scrollIntoView({ behavior: 'smooth' }) : go('assistant')}>{view === 'assistant' && turns.length ? <>Latest answer <ArrowDown size={14} /></> : <>Field assistant <ArrowUpRight size={14} /></>}</button></footer>
       </div>
     </div>
   );

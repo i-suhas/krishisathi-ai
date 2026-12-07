@@ -1,4 +1,4 @@
-"""Local retrieval and grounded generation for Nela Atlas."""
+"""Local retrieval and grounded generation for NelaNudi."""
 
 from collections.abc import Sequence
 from dataclasses import dataclass

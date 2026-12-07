@@ -1,4 +1,4 @@
-"""FastAPI entry point for the Nela Atlas assistant and web app."""
+"""FastAPI entry point for the NelaNudi assistant and web app."""
 
 from contextlib import asynccontextmanager
 from itertools import islice
@@ -22,8 +22,10 @@ from .field_brief import field_brief_router
 from .grounding import Proof, build_proof, scope_issue, source_claims
 from .market import MarketService, market_router
 from .market_chat import market_answer, parse_market_question
+from .soil_card import soil_card_router
 from .tools import calculator_request, fetch_weather, requested_weather, weather_citation, weather_scope_issue
 from .uploads import UploadStore, make_upload_router
+from .wildlife import wildlife_router
 
 
 LOGGER = logging.getLogger(__name__)
@@ -43,7 +45,7 @@ TEXT = {
         "weather_period": "The weather tool only reports current conditions. For other times, consult an official dated forecast or bulletin.",
         "weather_location": "The weather tool needs one supported city to identify the location.",
         "weather_clarify": "Would you like current conditions in Bengaluru, Mysuru, Mandya, Dharwad or Shivamogga?",
-        "rejected": "I can help with agricultural questions grounded in the Nela Atlas library.",
+        "rejected": "I can help with agricultural questions grounded in the NelaNudi library.",
         "dosage": "Check the approved product label and ask your local Raitha Samparka Kendra or a qualified agricultural advisor about application rates.",
         "calculation_error": "I couldn’t evaluate that calculation. Use ordinary arithmetic and avoid dividing by zero.",
         "weather_error": "Current weather is unavailable. Try again later.",
@@ -109,10 +111,12 @@ def create_app(
         weather_client.close()
         market_service.close()
 
-    app = FastAPI(title="Nela Atlas", version="1.0.0", lifespan=lifespan)
+    app = FastAPI(title="NelaNudi", version="1.0.0", lifespan=lifespan)
     app.include_router(field_brief_router(sources, settings.weather_enabled, weather_client))
     app.include_router(market_router(market_service))
     app.include_router(make_upload_router(upload_store))
+    app.include_router(soil_card_router(upload_store))
+    app.include_router(wildlife_router())
 
     @app.get("/api/status")
     @app.get("/api/health")
@@ -309,7 +313,7 @@ def create_app(
     else:
         @app.get("/")
         def home_status():
-            return JSONResponse({"name": "Nela Atlas", "api": "/docs"})
+            return JSONResponse({"name": "NelaNudi", "api": "/docs"})
     return app
 
 

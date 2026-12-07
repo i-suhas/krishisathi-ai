@@ -1,6 +1,6 @@
-# Nela Atlas
+# NelaNudi
 
-Nela Atlas is a voice-first field assistant for Karnataka growers. Ask in English or Kannada about soil, water, and crops. Each reference answer shows the exact library notes behind it. Build a **Field Brief** to carry a checkable list of cited field observations, or open **Market Prices** to see the latest published wholesale mandi reports.
+NelaNudi is a voice-first field assistant for Karnataka growers. Ask in English or Kannada about soil, water, and crops. Each reference answer shows the exact library notes behind it. Read an uploaded **Soil Health Card**, check official mandi prices, build a **Field Brief**, or prepare a wildlife sighting for the Karnataka Forest Department.
 
 The app runs with pretrained **Qwen3 0.6B** and multilingual **EmbeddingGemma** via Ollama, **Qdrant** for local vector storage, **FastAPI**, and a **React + TypeScript** interface. One web origin serves the workspace and its API. Ollama and Qdrant storage stay on the server. The default chat model fits a small CPU host. Set `ATLAS_CHAT_MODEL` to an installed larger model if your host can support it.
 
@@ -51,6 +51,14 @@ Open **Source Library → Add resource** to upload a text-based PDF, UTF-8 text 
 
 Each browser can add up to ten files. The app accepts up to 5 MiB, 30 PDF pages and 100,000 extracted characters per file. Image-only scans need a text layer. Uploads belong to the current browser's library. SQLite stores extracted text and metadata, and **Remove** deletes the resource and its searchable text.
 
+## Soil Health Card Reader
+
+Upload a Soil Health Card with selectable text in **Source Library**, then choose **Read soil card**. The reader lists the pH, electrical conductivity, organic carbon, nitrogen, phosphorus and potassium values it can match to a reported measurement, along with its units and source excerpt. PDF excerpts show their page number. Missing entries and conflicting readings remain separate for review. Use a text-based PDF or export scanned cards with a text layer first.
+
+## Wildlife report
+
+Choose the animal you saw, including **Elephant (ಆನೆ)**, leopard, cheetah, bear, or uncertain. Add a landmark or tap **Use my location** to include a one-time GPS reading, then review the report. Open the prefilled WhatsApp conversation and tap **Send** there to share the report with the department. You can also call **1926**, or copy the text into **Register Grievance** in the official portal and complete its mobile verification. The portal issues its own tracking reference. The app prepares the draft in memory and leaves the sending action to you. [Karnataka Forest Department](https://aranya.gov.in/aranyacms/English/Home.aspx) · [Official helpline and grievance portal](https://kfd1926helpline.in/)
+
 ## Market Prices
 
 Open **Market Prices**, choose a commodity and optionally narrow to a Karnataka district and reporting mandi. The app fetches public daily AGMARKNET reports without credentials. Each row shows the market, **report date**, and published **weighted modal wholesale price in ₹ per quintal (100 kg)**. The check timestamp records when the report was retrieved. The lookup searches the five most recent India-local dates for the latest matching report, so the quote may be from an earlier day. Minimum, maximum and variety values appear only when the feed supplies them.
@@ -64,6 +72,9 @@ You can also ask the assistant for a supported crop and district, such as “Wha
 | `GET /api/uploads` | List resources for the browser library in `X-Atlas-Library` |
 | `POST /api/uploads` | Upload multipart `file`, with optional `title` and `language`, using the same header |
 | `DELETE /api/uploads/{id}` | Remove a resource from that browser library |
+| `GET /api/soil-cards/{document_id}` | Extract cited Soil Health Card readings from a resource in that browser library |
+| `GET /api/wildlife/contact` | Official forest helpline, portal and WhatsApp link |
+| `POST /api/wildlife/report` | Prepare a wildlife sighting draft and prefilled official WhatsApp link |
 | `GET /api/market-options` | AGMARKNET commodity names and Karnataka districts |
 | `GET /api/market-prices` | `commodity` and optional `district` |
 | `POST /api/chat` | `question`, optional `language`, and optional `document_id` scoped by `X-Atlas-Library` |

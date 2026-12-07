@@ -1,1 +1,1 @@
-"""Nela Atlas agricultural evidence assistant."""
+"""NelaNudi agricultural evidence assistant."""

@@ -30,7 +30,7 @@ export interface UploadedResource {
   language: Language;
   media_type: string;
   uploaded_at: string;
-  page_count: number;
+  page_count: number | null;
   chunk_count: number;
   bytes: number;
 }
@@ -109,6 +109,39 @@ export interface MarketPricesResult {
 export interface MarketOptions {
   commodities: string[];
   districts: string[];
+}
+
+export type SoilMeasurementName = 'ph' | 'ec' | 'organic_carbon' | 'nitrogen' | 'phosphorus' | 'potassium';
+
+export interface SoilCardResult {
+  document: { id: string; title: string };
+  measurements: { name: SoilMeasurementName; label: string; value: string; unit: string | null; source: Source }[];
+  missing: SoilMeasurementName[];
+  ambiguous: SoilMeasurementName[];
+}
+
+export interface WildlifeContact {
+  agency: string;
+  phone: string;
+  emergency_phone: string;
+  source_url: string;
+  portal_url: string;
+  whatsapp_url: string;
+}
+
+export interface WildlifeReportInput {
+  species: 'elephant' | 'leopard' | 'cheetah' | 'bear' | 'unknown';
+  landmark?: string;
+  notes?: string;
+  latitude?: number;
+  longitude?: number;
+  accuracy_m?: number;
+  observed_at?: string;
+}
+
+export interface WildlifeReportResult extends WildlifeContact {
+  status: 'draft';
+  summary: string;
 }
 
 export class AtlasRequestError extends Error {
@@ -206,4 +239,20 @@ export async function deleteResource(id: string, signal: AbortSignal) {
   const key = libraryKey();
   if (!key) throw new AtlasRequestError(0, 'Enable browser storage to open your resources.');
   return request<void>(`/uploads/${encodeURIComponent(id)}`, { method: 'DELETE', headers: { 'X-Atlas-Library': key }, signal });
+}
+
+export async function fetchSoilCard(id: string, signal: AbortSignal) {
+  const key = libraryKey();
+  if (!key) throw new AtlasRequestError(0, 'Open this file from your Source Library.');
+  return request<SoilCardResult>(`/soil-cards/${encodeURIComponent(id)}`, { headers: { 'X-Atlas-Library': key }, signal });
+}
+
+export function fetchWildlifeContact(signal?: AbortSignal) {
+  return request<WildlifeContact>('/wildlife/contact', { signal });
+}
+
+export function createWildlifeReport(input: WildlifeReportInput, signal: AbortSignal) {
+  return request<WildlifeReportResult>('/wildlife/report', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input), signal,
+  });
 }

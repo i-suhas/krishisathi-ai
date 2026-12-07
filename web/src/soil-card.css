@@ -1,0 +1,25 @@
+.soil-reader {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.soil-reader h3 { display: flex; align-items: center; gap: 7px; color: var(--accent); font-size: 15px; }
+.soil-reader-status { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 7px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.soil-reader-status.resource-error { color: var(--rust); }
+.soil-measurements { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); gap: 8px; margin-top: 10px; }
+.soil-measurements > div { min-width: 0; padding: 9px; border: 1px solid var(--line); border-radius: 7px; background: #f8faf2; overflow-wrap: anywhere; }
+.soil-measurements dt { color: var(--muted); font-size: 12px; font-weight: 650; }
+.soil-reading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 5px; margin-top: 2px; font-size: 12px; }
+.soil-reading strong { font-size: 20px; line-height: 1.2; }
+.soil-reading-source { margin-top: 6px; font-size: 12px; }
+.soil-reading-source summary { color: var(--accent); cursor: pointer; font-weight: 650; }
+.soil-reading-source summary svg { margin-inline: 2px 4px; vertical-align: -2px; }
+.soil-source-label { margin-top: 5px; color: var(--muted); font-weight: 650; }
+.soil-reading-source blockquote { margin: 4px 0 0; padding-inline-start: 7px; border-inline-start: 2px solid var(--line); color: var(--muted); line-height: 1.45; white-space: pre-wrap; }
+.soil-coverage { display: grid; gap: 4px; margin-top: 8px; font-size: 12px; line-height: 1.45; }
+.soil-coverage > div { display: flex; flex-wrap: wrap; gap: 2px 6px; }
+.soil-coverage dt { font-weight: 650; }
+.soil-coverage dd { color: var(--muted); }

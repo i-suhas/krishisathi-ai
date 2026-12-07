@@ -1,6 +1,6 @@
-# Nela Atlas technology and architecture
+# NelaNudi technology and architecture
 
-Nela Atlas is an English and Kannada field-reference workspace for Karnataka. It combines a curated agricultural library, user-uploaded documents, cited Field Briefs, mandi price reports, current city weather and a small calculator. The central design choice is to display the evidence itself. The language model can select which passages to use, while the application controls the text, citations and tool results that reach the screen.
+NelaNudi is an English and Kannada field-reference workspace for Karnataka. It combines a curated agricultural library, user-uploaded documents, a Soil Health Card Reader, cited Field Briefs, mandi prices, city weather and wildlife reports. The language model can select passages for chat, while the application verifies the evidence and controls the text, citations and tool results that reach the screen.
 
 ## Technology stack
 
@@ -75,6 +75,12 @@ The browser library token acts as a capability. Anyone with the token can use th
 | Calculator | Python validates a restricted arithmetic expression and evaluates it. An explicit water depth and area conversion computes litres using `depth_mm × area_m²`. | The result applies to the supplied inputs. Choosing an irrigation amount for a specific field requires field measurements and local guidance. |
 
 The model can propose one allowed calculator or weather invocation and the API validates its arguments. Those tools also have an explicit routing path when Ollama is unavailable. Market prices and Field Brief rows come directly from their data sources. [Field Brief implementation](../nela_atlas/field_brief.py), [Weather and calculator tools](../nela_atlas/tools.py), [Market integration](../nela_atlas/market.py), [Official AGMARKNET](https://agmarknet.gov.in/), [Open-Meteo API](https://open-meteo.com/en/docs)
+
+## Soil card and wildlife workflows
+
+The Soil Health Card Reader uses the same private upload catalog as document chat. It extracts six measured fields from the card's stored text and pairs each result with its exact excerpt and PDF page when available. It preserves the card's units, skips reference ranges, and flags conflicting readings for review. The reader uses deterministic parsing independently of Ollama. [Soil Card Reader](../nela_atlas/soil_card.py)
+
+Wildlife reports use a one-time browser location only when requested. A nearby landmark also works. FastAPI validates the report and constructs a draft with the reported animal, location, and optional notes. The user can review the draft and send it in the Karnataka Forest Department's official WhatsApp conversation, call 1926, or paste it into the department's grievance form. The official portal handles registration and tracking. NelaNudi keeps location data out of the upload database and formats the map link from the supplied coordinates. [Wildlife report implementation](../nela_atlas/wildlife.py) · [Official helpline portal](https://kfd1926helpline.in/) · [Emergency response service](https://www.mha.gov.in/en/commoncontent/emergency-response-support-system-erss)
 
 ## Run and verify
 
