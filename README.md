@@ -45,6 +45,17 @@ KrishiSathi AI addresses this with a **local-first, evidence-grounded** assistan
 
 ---
 
+## Companion web app: Raitha Mitra (ರೈತ ಮಿತ್ರ)
+
+[Raitha Mitra](apps/raitha-mitra/README.md) is a standalone, mobile-first Kannada/English farmer toolkit: a unified agricultural calculator, mandi watchlist and price charts, earnings and transport-cost comparisons, field notes, soil/weather tools and guided learning. It serves directly from static HTML/CSS/JavaScript, independently of the KrishiSathi RAG backend. Dated market observations remain available as a fallback; live prices depend on the external Mandi API.
+
+```bash
+cd apps/raitha-mitra
+python -m http.server 8080
+# Open http://localhost:8080
+# Optional: npm test (Node.js 20+)
+```
+
 ## Knowledge Base
 
 The system is loaded with these agricultural documents:
