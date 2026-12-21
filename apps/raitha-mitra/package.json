@@ -1,0 +1,12 @@
+{
+  "name": "raitha-mitra",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bilingual farmer calculator, mandi price explorer and farm decision toolkit",
+  "scripts": {
+    "test": "node --check assets/market-data.js && node --check assets/app.js && node --test tests/logic.test.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
