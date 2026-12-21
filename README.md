@@ -11,6 +11,12 @@
 
 ---
 
+## Try a Kannada retrieval example
+
+Ask **“ಭತ್ತಕ್ಕೆ ನೀರು ಯಾವಾಗ ಕೊಡಬೇಕು?”** (When should paddy be watered?). Open the cited passage and check whether it actually answers the timing question. Try the English version against the same documents and compare the citations.
+
+To contribute an evaluation case, include the question, its English meaning, the source document and page, and the passage you expect the retriever to find. If the documents do not answer the question, mark the expected result as “insufficient evidence.” Only share material you have permission to publish.
+
 ## Problem Statement
 
 Farmers and agricultural practitioners face barriers accessing reliable agricultural information:
